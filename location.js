@@ -1,48 +1,44 @@
 /* =========================================
    HAATNOVA LOCATION SYSTEM
    File: location.js
-   Firebase: Not required
+   Connected with app.js
 ========================================= */
 
-const HNLocation = (() => {
+(function () {
+  "use strict";
 
-  const STORAGE_KEY = "haatnova_delivery_location";
+  const STORAGE_KEY = "haatnova_location";
+  const GPS_KEY = "haatnova_gps";
 
   let currentLocation = null;
 
-  function getSavedLocation() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null;
-    } catch {
-      return null;
+  function message(text) {
+    if (typeof window.toast === "function") {
+      window.toast(text);
+    } else {
+      console.log(text);
     }
   }
 
-  function saveLocation(data) {
-    if (!data || !data.address) {
-      return false;
+  function getSavedLocation() {
+    try {
+      const value = localStorage.getItem(STORAGE_KEY);
+      if (!value) return null;
+
+      try {
+        const parsed = JSON.parse(value);
+        if (parsed && typeof parsed === "object") {
+          return parsed;
+        }
+      } catch (_) {}
+
+      return {
+        address: value,
+        type: "manual"
+      };
+    } catch (error) {
+      return null;
     }
-
-    currentLocation = {
-      address: data.address,
-      latitude: data.latitude ?? null,
-      longitude: data.longitude ?? null,
-      type: data.type || "manual",
-      updatedAt: new Date().toISOString()
-    };
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(currentLocation)
-    );
-
-    updateLocationDisplay();
-
-    window.dispatchEvent(new CustomEvent("haatnova:locationChanged", {
-      detail: currentLocation
-    }));
-
-    return true;
   }
 
   function getLocation() {
@@ -51,58 +47,95 @@ const HNLocation = (() => {
 
   function updateLocationDisplay() {
     const location = getLocation();
-
     const display = document.getElementById("locationText");
 
-    if (display && location) {
-      display.textContent = "📍 " + location.address + " ⌄";
+    if (display) {
+      display.textContent = location
+        ? "📍 " + location.address + " ⌄"
+        : "📍 লোকেশন দিন ⌄";
     }
+  }
+
+  function saveLocation(data) {
+    if (!data || !data.address) return false;
+
+    currentLocation = {
+      address: String(data.address),
+      latitude: data.latitude ?? null,
+      longitude: data.longitude ?? null,
+      type: data.type || "manual",
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        currentLocation.address
+      );
+
+      if (data.type === "gps") {
+        localStorage.setItem(
+          GPS_KEY,
+          JSON.stringify({
+            lat: data.latitude,
+            lng: data.longitude
+          })
+        );
+      }
+    } catch (error) {
+      message("লোকেশন সংরক্ষণ করা যায়নি");
+      return false;
+    }
+
+    updateLocationDisplay();
+
+    window.dispatchEvent(
+      new CustomEvent("haatnova:locationChanged", {
+        detail: currentLocation
+      })
+    );
+
+    return true;
   }
 
   function setManualLocation(address) {
     address = String(address || "").trim();
 
     if (address.length < 3) {
-      showMessage("সঠিক ঠিকানা লিখুন");
+      message("সঠিক ঠিকানা লিখুন");
       return false;
     }
 
-    saveLocation({
+    if (saveLocation({
       address,
       type: "manual"
-    });
+    })) {
+      message("ডেলিভারি লোকেশন সংরক্ষণ হয়েছে");
+      return true;
+    }
 
-    showMessage("ডেলিভারি লোকেশন সংরক্ষণ হয়েছে");
-
-    return true;
+    return false;
   }
 
   function getGPSLocation() {
-
     if (!navigator.geolocation) {
-      showMessage("আপনার ডিভাইসে GPS সমর্থিত নয়");
+      message("আপনার ডিভাইসে GPS সমর্থিত নয়");
       return;
     }
 
-    showMessage("আপনার GPS লোকেশন নেওয়া হচ্ছে...");
+    message("GPS লোকেশন নেওয়া হচ্ছে...");
 
     navigator.geolocation.getCurrentPosition(
-
       async position => {
-
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
-        let address = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+        let address =
+          `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
 
         try {
           const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`,
-            {
-              headers: {
-                "Accept": "application/json"
-              }
-            }
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
           );
 
           if (response.ok) {
@@ -112,9 +145,8 @@ const HNLocation = (() => {
               address = result.display_name;
             }
           }
-
         } catch (error) {
-          console.warn("Address lookup unavailable:", error);
+          console.warn("GPS address lookup unavailable", error);
         }
 
         saveLocation({
@@ -124,22 +156,19 @@ const HNLocation = (() => {
           type: "gps"
         });
 
-        showMessage("GPS লোকেশন সংরক্ষণ হয়েছে");
-
+        message("GPS লোকেশন সংরক্ষণ হয়েছে");
       },
 
       error => {
-
-        const messages = {
+        const errors = {
           1: "GPS ব্যবহারের অনুমতি দিন",
           2: "বর্তমান লোকেশন পাওয়া যাচ্ছে না",
           3: "GPS অনুরোধের সময় শেষ হয়েছে"
         };
 
-        showMessage(
-          messages[error.code] || "লোকেশন পাওয়া যায়নি"
+        message(
+          errors[error.code] || "লোকেশন পাওয়া যায়নি"
         );
-
       },
 
       {
@@ -147,85 +176,29 @@ const HNLocation = (() => {
         timeout: 15000,
         maximumAge: 0
       }
-
     );
   }
 
   function clearLocation() {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(GPS_KEY);
+
     currentLocation = null;
+    updateLocationDisplay();
 
-    const display = document.getElementById("locationText");
+    window.dispatchEvent(
+      new Event("haatnova:locationChanged")
+    );
 
-    if (display) {
-      display.textContent = "📍 লোকেশন দিন ⌄";
-    }
-
-    window.dispatchEvent(new Event("haatnova:locationChanged"));
-
-    showMessage("লোকেশন মুছে ফেলা হয়েছে");
-  }
-
-  function showMessage(message) {
-
-    if (typeof window.toast === "function") {
-      window.toast(message);
-      return;
-    }
-
-    let box = document.getElementById("hnLocationMessage");
-
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "hnLocationMessage";
-
-      box.style.cssText = `
-        position:fixed;
-        bottom:85px;
-        left:50%;
-        transform:translateX(-50%);
-        background:#173d2e;
-        color:white;
-        padding:12px 18px;
-        border-radius:12px;
-        z-index:9999;
-        font-size:13px;
-        max-width:90%;
-        text-align:center;
-      `;
-
-      document.body.appendChild(box);
-    }
-
-    box.textContent = message;
-    box.style.display = "block";
-
-    clearTimeout(box.timer);
-
-    box.timer = setTimeout(() => {
-      box.style.display = "none";
-    }, 3000);
+    message("লোকেশন মুছে ফেলা হয়েছে");
   }
 
   function init() {
-
     currentLocation = getSavedLocation();
-
     updateLocationDisplay();
-
-    const locationButton = document.getElementById("locationBtn");
-
-    if (locationButton) {
-      locationButton.addEventListener("click", () => {
-        if (typeof window.openLocation === "function") {
-          window.openLocation();
-        }
-      });
-    }
-
   }
 
-  return {
+  window.HNLocation = {
     init,
     getLocation,
     saveLocation,
@@ -235,20 +208,17 @@ const HNLocation = (() => {
     updateLocationDisplay
   };
 
+  // Global access
+  window.setDeliveryLocation = setManualLocation;
+  window.getDeliveryLocation = getLocation;
+
+  // app.js-এর GPS ফাংশনের সঙ্গে সংযোগ
+  window.getGPSLocation = getGPSLocation;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
 })();
-
-/* GLOBAL ACCESS */
-
-window.HNLocation = HNLocation;
-
-window.getGPSLocation = () => HNLocation.getGPSLocation();
-
-window.setDeliveryLocation = address =>
-  HNLocation.setManualLocation(address);
-
-window.getDeliveryLocation = () =>
-  HNLocation.getLocation();
-
-document.addEventListener("DOMContentLoaded", () => {
-  HNLocation.init();
-});

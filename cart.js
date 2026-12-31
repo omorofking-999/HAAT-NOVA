@@ -1,196 +1,152 @@
 /* =====================================
-   HaatNova - Shopping Cart System
-   File: cart.js
+   HAATNOVA - SHOPPING CART SYSTEM
+   Connected with app.js
 ===================================== */
 
-const HN_CART_KEY = "haatnova_cart";
+(function () {
+    "use strict";
 
-/* GET CART */
-function getCart() {
-    try {
-        return JSON.parse(
-            localStorage.getItem(HN_CART_KEY)
-        ) || [];
-    } catch (error) {
-        return [];
-    }
-}
+    const CART_KEY = "haatnova_cart";
 
-/* SAVE CART */
-function saveCart(cart) {
-    localStorage.setItem(
-        HN_CART_KEY,
-        JSON.stringify(cart)
-    );
-
-    updateCartUI();
-}
-
-/* ADD TO CART */
-function addToCart(product, quantity = 1) {
-
-    if (!product || !product.id) {
-        console.error("Invalid product");
-        return false;
-    }
-
-    const cart = getCart();
-
-    const existing = cart.find(
-        item => item.id === product.id
-    );
-
-    if (existing) {
-        existing.quantity += quantity;
-    } else {
-        cart.push({
-            id: product.id,
-            name: product.name || "Product",
-            price: Number(product.price) || 0,
-            image: product.image || "",
-            merchantId: product.merchantId || "",
-            merchantName: product.merchantName || "",
-            quantity: quantity
-        });
-    }
-
-    saveCart(cart);
-    return true;
-}
-
-/* REMOVE ITEM */
-function removeFromCart(productId) {
-
-    const cart = getCart().filter(
-        item => item.id !== productId
-    );
-
-    saveCart(cart);
-}
-
-/* UPDATE QUANTITY */
-function updateCartQuantity(productId, quantity) {
-
-    const cart = getCart();
-
-    const item = cart.find(
-        item => item.id === productId
-    );
-
-    if (!item) return;
-
-    item.quantity = Number(quantity);
-
-    if (item.quantity <= 0) {
-        removeFromCart(productId);
-        return;
-    }
-
-    saveCart(cart);
-}
-
-/* INCREASE QUANTITY */
-function increaseCartQuantity(productId) {
-
-    const cart = getCart();
-    const item = cart.find(
-        item => item.id === productId
-    );
-
-    if (item) {
-        item.quantity++;
-        saveCart(cart);
-    }
-}
-
-/* DECREASE QUANTITY */
-function decreaseCartQuantity(productId) {
-
-    const cart = getCart();
-    const item = cart.find(
-        item => item.id === productId
-    );
-
-    if (item) {
-        item.quantity--;
-
-        if (item.quantity <= 0) {
-            removeFromCart(productId);
-        } else {
-            saveCart(cart);
+    // Read cart
+    function getCart() {
+        try {
+            return JSON.parse(
+                localStorage.getItem(CART_KEY) || "[]"
+            );
+        } catch (error) {
+            return [];
         }
     }
-}
 
-/* TOTAL ITEMS */
-function getCartCount() {
+    // Save cart
+    function saveCartData(items) {
+        localStorage.setItem(
+            CART_KEY,
+            JSON.stringify(items)
+        );
 
-    return getCart().reduce(
-        (total, item) => total + item.quantity,
-        0
-    );
-}
+        updateCartDisplay();
+    }
 
-/* TOTAL PRICE */
-function getCartTotal() {
+    // Total quantity
+    function getCartCount() {
+        return getCart().reduce(
+            (total, item) => total + Number(item.qty || 0),
+            0
+        );
+    }
 
-    return getCart().reduce(
-        (total, item) =>
-            total + (item.price * item.quantity),
-        0
-    );
-}
+    // Total price
+    function getCartTotal() {
+        return getCart().reduce(
+            (total, item) =>
+                total + Number(item.price || 0) *
+                Number(item.qty || 0),
+            0
+        );
+    }
 
-/* CLEAR CART */
-function clearCart() {
-    localStorage.removeItem(HN_CART_KEY);
-    updateCartUI();
-}
+    // Update cart counter
+    function updateCartDisplay() {
+        const count = getCartCount();
+        const total = getCartTotal();
 
-/* UPDATE CART UI */
-function updateCartUI() {
+        const counter = document.getElementById("cartCount");
 
-    const count = getCartCount();
-    const total = getCartTotal();
+        if (counter) {
+            counter.textContent = count;
+        }
 
-    document.querySelectorAll(
-        "[data-cart-count]"
-    ).forEach(element => {
-        element.textContent = count;
-    });
+        document.querySelectorAll("[data-cart-count]")
+            .forEach(element => {
+                element.textContent = count;
+            });
 
-    document.querySelectorAll(
-        "[data-cart-total]"
-    ).forEach(element => {
-        element.textContent = "৳" + total.toFixed(2);
-    });
-}
+        document.querySelectorAll("[data-cart-total]")
+            .forEach(element => {
+                element.textContent = "৳" + total;
+            });
+    }
 
-/* GET CHECKOUT DATA */
-function getCheckoutData() {
+    // Add product
+    function addProduct(product, quantity = 1) {
+        if (!product || !product.id) return false;
 
-    return {
-        items: getCart(),
-        itemCount: getCartCount(),
-        subtotal: getCartTotal()
+        const items = getCart();
+        const existing = items.find(
+            item => item.id === product.id
+        );
+
+        if (existing) {
+            existing.qty += quantity;
+        } else {
+            items.push({
+                ...product,
+                qty: quantity
+            });
+        }
+
+        saveCartData(items);
+        return true;
+    }
+
+    // Remove product
+    function removeProduct(productId) {
+        const items = getCart().filter(
+            item => item.id !== productId
+        );
+
+        saveCartData(items);
+    }
+
+    // Update quantity
+    function changeQuantity(productId, quantity) {
+        const items = getCart();
+        const item = items.find(
+            product => product.id === productId
+        );
+
+        if (!item) return;
+
+        item.qty = Number(quantity);
+
+        saveCartData(
+            items.filter(product => product.qty > 0)
+        );
+    }
+
+    // Clear cart
+    function clearCartData() {
+        localStorage.removeItem(CART_KEY);
+        updateCartDisplay();
+    }
+
+    // Checkout information
+    function getCheckoutData() {
+        return {
+            items: getCart(),
+            itemCount: getCartCount(),
+            subtotal: getCartTotal()
+        };
+    }
+
+    // Public API
+    window.HaatNovaCart = {
+        getCart,
+        addProduct,
+        removeProduct,
+        changeQuantity,
+        getCartCount,
+        getCartTotal,
+        clearCart: clearCartData,
+        getCheckoutData,
+        updateCartDisplay
     };
-}
 
-/* INITIALIZE */
-document.addEventListener("DOMContentLoaded", () => {
-    updateCartUI();
-});
+    document.addEventListener(
+        "DOMContentLoaded",
+        updateCartDisplay
+    );
 
-/* GLOBAL EXPORT */
-window.HaatNovaCart = {
-    getCart,
-    addToCart,
-    removeFromCart,
-    updateCartQuantity,
-    increaseCartQuantity,
-    decreaseCartQuantity,
-    getCartCount,
-    getCartTotal,
-    clearCart,
-    getCheckoutData
-};
+})();

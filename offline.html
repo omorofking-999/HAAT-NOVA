@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>HaatNova - Offline</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f0fdf4;
+      color: #163322;
+      text-align: center;
+    }
+
+    .offline-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 35px 25px;
+      background: white;
+      border-radius: 22px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+    }
+
+    .icon {
+      font-size: 65px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 27px;
+      color: #15803d;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #16a34a;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .brand {
+      margin-top: 25px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="offline-card">
+    <div class="icon">📡</div>
+
+    <h1>ইন্টারনেট সংযোগ নেই!</h1>
+
+    <p>
+      HaatNova ব্যবহার করতে আপনার ইন্টারনেট সংযোগ প্রয়োজন।
+      অনুগ্রহ করে ইন্টারনেট চালু করে আবার চেষ্টা করুন।
+    </p>
+
+    <button onclick="location.reload()">
+      আবার চেষ্টা করুন
+    </button>
+
+    <div class="brand">
+      © HaatNova — আপনার এলাকার অনলাইন বাজার
+    </div>
+  </div>
+</body>
+</html>

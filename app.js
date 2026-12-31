@@ -1,0 +1,434 @@
+/* =====================================
+   HAATNOVA - MAIN APPLICATION
+   File: app.js
+===================================== */
+
+const $ = (id) => document.getElementById(id);
+
+let activeCat = "সব";
+let cart = JSON.parse(localStorage.getItem("haatnova_cart") || "[]");
+
+const shops = [
+  {id:1,name:"নওরোজ বিরিয়ানি হাউস",cat:"Food",desc:"বিরিয়ানি • বাংলা খাবার",rating:"4.8",time:"২৫–৩৫ মিনিট",fee:30,emoji:"🍛",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700"},
+  {id:2,name:"Green Basket Grocery",cat:"Grocery",desc:"ফল • সবজি • নিত্যপণ্য",rating:"4.7",time:"২০–৩০ মিনিট",fee:25,emoji:"🥬",img:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=700"},
+  {id:3,name:"Urban Style",cat:"Fashion",desc:"পোশাক • লাইফস্টাইল",rating:"4.6",time:"আজ/আগামীকাল",fee:50,emoji:"👕",img:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700"},
+  {id:4,name:"Daily Fresh Bakery",cat:"Food",desc:"বেকারি • কেক • স্ন্যাকস",rating:"4.9",time:"২০–৩০ মিনিট",fee:25,emoji:"🥐",img:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700"},
+  {id:5,name:"Nova Electronics",cat:"Electronics",desc:"গ্যাজেট • এক্সেসরিজ",rating:"4.5",time:"১–২ দিন",fee:60,emoji:"🎧",img:"https://images.unsplash.com/photo-1498049794561-7780e7231661?w=700"},
+  {id:6,name:"সবুজ বাজার",cat:"Grocery",desc:"তাজা বাজার • ডিম • দুধ",rating:"4.7",time:"২৫–৪০ মিনিট",fee:30,emoji:"🥚",img:"https://images.unsplash.com/photo-1540420773420-3366772f4999?w=700"}
+];
+
+const products = [
+  {id:1,name:"চিকেন বিরিয়ানি",shop:"নওরোজ বিরিয়ানি হাউস",price:180,emoji:"🍛",cat:"Food"},
+  {id:2,name:"তাজা আপেল (১ কেজি)",shop:"Green Basket Grocery",price:220,emoji:"🍎",cat:"Grocery"},
+  {id:3,name:"ক্লাসিক টি-শার্ট",shop:"Urban Style",price:450,emoji:"👕",cat:"Fashion"},
+  {id:4,name:"বাটার ক্রসোঁ",shop:"Daily Fresh Bakery",price:90,emoji:"🥐",cat:"Food"},
+  {id:5,name:"ওয়্যারলেস ইয়ারবাড",shop:"Nova Electronics",price:1290,emoji:"🎧",cat:"Electronics"},
+  {id:6,name:"তাজা সবজি প্যাক",shop:"সবুজ বাজার",price:150,emoji:"🥦",cat:"Grocery"},
+  {id:7,name:"চকলেট কেক",shop:"Daily Fresh Bakery",price:550,emoji:"🍰",cat:"Food"},
+  {id:8,name:"দুধ (১ লিটার)",shop:"সবুজ বাজার",price:90,emoji:"🥛",cat:"Grocery"}
+];
+
+/* ---------- STORAGE ---------- */
+
+function saveCart() {
+  localStorage.setItem("haatnova_cart", JSON.stringify(cart));
+  updateCartCount();
+}
+
+function updateCartCount() {
+  const count = $("cartCount");
+  if (count) count.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+}
+
+/* ---------- SEARCH & CATEGORY ---------- */
+
+function getSearch() {
+  return $("searchInput")?.value.trim().toLowerCase() || "";
+}
+
+function renderShops() {
+  const grid = $("shopGrid");
+  if (!grid) return;
+
+  const q = getSearch();
+
+  const list = shops.filter(shop =>
+    (activeCat === "সব" || shop.cat === activeCat) &&
+    (!q || `${shop.name} ${shop.desc} ${shop.cat}`.toLowerCase().includes(q))
+  );
+
+  grid.innerHTML = list.length
+    ? list.map(shop => `
+      <article class="shop">
+        <div class="shop-photo">
+          <img src="${shop.img}" alt="${shop.name}" loading="lazy"
+            onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterbegin','<div style=\\'display:grid;place-items:center;height:100%;font-size:65px\\'>${shop.emoji}</div>')">
+          <span class="shop-badge">${shop.cat}</span>
+        </div>
+        <div class="shop-body">
+          <div class="shop-title">
+            <div>
+              <h3>${shop.name}</h3>
+              <div class="shop-meta">${shop.desc}</div>
+            </div>
+            <span class="rating">★ ${shop.rating}</span>
+          </div>
+          <div class="shop-foot">
+            <span>⏱ ${shop.time} · ডেলিভারি ৳${shop.fee}</span>
+            <button class="open-shop" onclick="openShop(${shop.id})">দোকান দেখুন</button>
+          </div>
+        </div>
+      </article>
+    `).join("")
+    : '<p class="empty">এই ক্যাটাগরিতে কোনো দোকান পাওয়া যায়নি।</p>';
+}
+
+function renderProducts() {
+  const grid = $("productGrid");
+  if (!grid) return;
+
+  const q = getSearch();
+
+  const list = products.filter(product =>
+    (activeCat === "সব" || product.cat === activeCat) &&
+    (!q || `${product.name} ${product.shop}`.toLowerCase().includes(q))
+  );
+
+  grid.innerHTML = list.length
+    ? list.map(product => `
+      <article class="product">
+        <div class="product-img">${product.emoji}</div>
+        <div class="product-info">
+          <h3>${product.name}</h3>
+          <small>${product.shop}</small>
+          <div class="price-row">
+            <span class="price">৳${product.price}</span>
+            <button class="add" onclick="addCart(${product.id})">+</button>
+          </div>
+        </div>
+      </article>
+    `).join("")
+    : '<p class="empty">কোনো পণ্য পাওয়া যায়নি।</p>';
+}
+
+function setCategory(category) {
+  activeCat = category;
+
+  document.querySelectorAll(".cat").forEach(button =>
+    button.classList.toggle("active", button.dataset.cat === category)
+  );
+
+  document.querySelectorAll(".chip").forEach(button =>
+    button.classList.toggle("active", button.dataset.filter === category)
+  );
+
+  renderShops();
+  renderProducts();
+}
+
+/* ---------- CART ---------- */
+
+function addCart(productId) {
+  const product = products.find(p => p.id === productId);
+  if (!product) return;
+
+  const existing = cart.find(p => p.id === productId);
+
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({...product, qty:1});
+  }
+
+  saveCart();
+  toast("পণ্যটি কার্টে যোগ হয়েছে");
+}
+
+function removeCart(productId) {
+  const item = cart.find(p => p.id === productId);
+
+  if (!item) return;
+
+  item.qty -= 1;
+
+  if (item.qty <= 0) {
+    cart = cart.filter(p => p.id !== productId);
+  }
+
+  saveCart();
+  openCart();
+}
+
+function openCart() {
+  const total = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
+
+  showModal("আপনার কার্ট",
+    cart.length
+      ? `
+        ${cart.map(p => `
+          <div class="cart-line">
+            <span>${p.emoji} ${p.name} × ${p.qty}</span>
+            <b>
+              ৳${p.price * p.qty}
+              <button class="open-shop" onclick="removeCart(${p.id})">−</button>
+              <button class="open-shop" onclick="addCart(${p.id});openCart()">+</button>
+            </b>
+          </div>
+        `).join("")}
+        <div class="cart-line">
+          <b>মোট</b>
+          <b>৳${total}</b>
+        </div>
+        <button class="modal-action" onclick="checkout()">অর্ডার করতে এগিয়ে যান</button>
+      `
+      : '<div class="empty">🛒<br>আপনার কার্ট এখনো খালি।</div>'
+  );
+}
+
+/* ---------- SHOP DETAILS ---------- */
+
+function openShop(id) {
+  const shop = shops.find(s => s.id === id);
+  if (!shop) return;
+
+  const items = products.filter(p => p.shop === shop.name);
+
+  showModal(shop.name, `
+    <p>${shop.desc} · ★ ${shop.rating}<br>
+    ডেলিভারি সময়: ${shop.time} · ৳${shop.fee}</p>
+    <h4>দোকানের পণ্য</h4>
+    ${
+      items.length
+        ? items.map(p => `
+          <div class="cart-line">
+            <span>${p.emoji} ${p.name}</span>
+            <b>৳${p.price}
+              <button class="open-shop" onclick="addCart(${p.id})">যোগ</button>
+            </b>
+          </div>
+        `).join("")
+        : "<p>এখনো কোনো পণ্য যোগ করা হয়নি।</p>"
+    }
+  `);
+}
+
+/* ---------- MODAL ---------- */
+
+function showModal(title, html) {
+  $("modalTitle").textContent = title;
+  $("modalContent").innerHTML = html;
+  $("modalOverlay").classList.add("show");
+}
+
+function closeModal() {
+  $("modalOverlay").classList.remove("show");
+}
+
+/* ---------- LOGIN ---------- */
+
+function openLogin() {
+  showModal("কাস্টমার লগইন", `
+    <p>আপনার অ্যাকাউন্টে প্রবেশ করুন।</p>
+    <input id="loginEmail" type="email" placeholder="ইমেইল">
+    <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+    <button class="modal-action" onclick="toast('পরবর্তী ধাপে Firebase Authentication যুক্ত হবে')">
+      লগইন
+    </button>
+    <p>নতুন কাস্টমার? রেজিস্ট্রেশন সুবিধা পরবর্তী ধাপে যুক্ত হবে।</p>
+  `);
+}
+
+/* ---------- CHECKOUT ---------- */
+
+function checkout() {
+  showModal("অর্ডার করতে এগিয়ে যান", `
+    <p>অর্ডার নিশ্চিত করতে কাস্টমার অ্যাকাউন্ট ও ডেলিভারি ঠিকানা প্রয়োজন।</p>
+    <button class="modal-action" onclick="openLogin()">লগইন করুন</button>
+  `);
+}
+
+/* ---------- MERCHANT ---------- */
+
+function openMerchant() {
+  showModal("মার্চেন্ট আবেদন", `
+    <p>আপনার দোকান HaatNova-তে যুক্ত করার জন্য তথ্য দিন।</p>
+    <input id="merchantShop" placeholder="দোকানের নাম">
+    <input id="merchantOwner" placeholder="মালিকের নাম">
+    <input id="merchantPhone" type="tel" placeholder="মোবাইল নম্বর">
+    <input id="merchantAddress" placeholder="দোকানের ঠিকানা">
+    <button class="modal-action" onclick="toast('মার্চেন্ট Backend সংযুক্ত হলে আবেদন জমা হবে')">
+      আবেদন জমা দিন
+    </button>
+  `);
+}
+
+/* ---------- LOCATION ---------- */
+
+function saveLocation() {
+  const input = $("areaInput");
+  const value = input?.value.trim();
+
+  if (!value) {
+    toast("আপনার এলাকার নাম লিখুন");
+    return;
+  }
+
+  localStorage.setItem("haatnova_location", value);
+  $("locationText").textContent = "📍 " + value + " ⌄";
+
+  closeModal();
+  toast("লোকেশন সংরক্ষণ হয়েছে");
+}
+
+function openLocation() {
+  showModal("ডেলিভারি লোকেশন", `
+    <p>আপনার ডেলিভারি ঠিকানা লিখুন।</p>
+    <input id="areaInput" placeholder="এলাকা / ঠিকানা লিখুন">
+    <button class="modal-action" onclick="saveLocation()">লোকেশন সেট করুন</button>
+    <button class="modal-action" style="margin-top:8px" onclick="getGPSLocation()">
+      📍 বর্তমান GPS লোকেশন
+    </button>
+  `);
+}
+
+function getGPSLocation() {
+  if (!navigator.geolocation) {
+    toast("আপনার ব্রাউজারে GPS সমর্থিত নয়");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      localStorage.setItem("haatnova_gps", JSON.stringify({lat,lng}));
+
+      toast("GPS লোকেশন পাওয়া গেছে");
+    },
+    () => toast("GPS লোকেশন পাওয়া যায়নি। অনুমতি ও HTTPS পরীক্ষা করুন।"),
+    {enableHighAccuracy:true, timeout:10000}
+  );
+}
+
+/* ---------- ORDER TRACKING ---------- */
+
+function openTracking() {
+  showModal("অর্ডার ট্র্যাকিং", `
+    <p>আপনার অর্ডার আইডি লিখুন।</p>
+    <input id="trackingId" placeholder="অর্ডার আইডি">
+    <button class="modal-action" onclick="toast('অর্ডার Tracking Backend সংযুক্ত হলে চালু হবে')">
+      ট্র্যাক করুন
+    </button>
+  `);
+}
+
+/* ---------- TOAST ---------- */
+
+let toastTimer;
+
+function toast(message) {
+  let element = $("toast");
+
+  if (!element) {
+    element = document.createElement("div");
+    element.id = "toast";
+
+    element.style.cssText = `
+      position:fixed;
+      bottom:85px;
+      left:50%;
+      transform:translateX(-50%);
+      background:#173d2e;
+      color:white;
+      padding:11px 17px;
+      border-radius:12px;
+      z-index:90;
+      font-size:12px;
+      box-shadow:0 8px 25px #0002;
+      max-width:90%;
+      text-align:center;
+    `;
+
+    document.body.appendChild(element);
+  }
+
+  element.textContent = message;
+  element.style.display = "block";
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    element.style.display = "none";
+  }, 2500);
+}
+
+/* ---------- EVENT LISTENERS ---------- */
+
+function initializeApp() {
+
+  $("searchInput")?.addEventListener("input", () => {
+    renderShops();
+    renderProducts();
+  });
+
+  document.querySelectorAll(".cat").forEach(button => {
+    button.addEventListener("click", () => setCategory(button.dataset.cat));
+  });
+
+  document.querySelectorAll(".chip").forEach(button => {
+    button.addEventListener("click", () => setCategory(button.dataset.filter));
+  });
+
+  $("cartBtn")?.addEventListener("click", openCart);
+  $("bottomCart")?.addEventListener("click", openCart);
+
+  $("loginBtn")?.addEventListener("click", openLogin);
+  $("bottomAccount")?.addEventListener("click", openLogin);
+
+  $("merchantBtn")?.addEventListener("click", openMerchant);
+
+  $("footerMerchant")?.addEventListener("click", event => {
+    event.preventDefault();
+    openMerchant();
+  });
+
+  $("locationBtn")?.addEventListener("click", openLocation);
+
+  $("trackBtn")?.addEventListener("click", event => {
+    event.preventDefault();
+    openTracking();
+  });
+
+  $("closeModal")?.addEventListener("click", closeModal);
+
+  $("modalOverlay")?.addEventListener("click", event => {
+    if (event.target.id === "modalOverlay") closeModal();
+  });
+
+  const savedLocation = localStorage.getItem("haatnova_location");
+
+  if (savedLocation && $("locationText")) {
+    $("locationText").textContent = "📍 " + savedLocation + " ⌄";
+  }
+
+  updateCartCount();
+  renderShops();
+  renderProducts();
+}
+
+document.addEventListener("DOMContentLoaded", initializeApp);
+
+/* ---------- GLOBAL FUNCTIONS ---------- */
+
+window.addCart = addCart;
+window.removeCart = removeCart;
+window.openShop = openShop;
+window.openCart = openCart;
+window.openLogin = openLogin;
+window.checkout = checkout;
+window.openMerchant = openMerchant;
+window.saveLocation = saveLocation;
+window.getGPSLocation = getGPSLocation;
+window.openTracking = openTracking;
+window.toast = toast;

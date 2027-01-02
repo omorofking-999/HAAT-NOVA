@@ -272,8 +272,9 @@ function renderShops(shops, containerId = "shop-list") {
 
         button.addEventListener("click", () => {
 
+            // No shop.html exists — go back to home with shop id hash
             window.location.href =
-                "shop.html?id=" +
+                "hnindex.html#shop=" +
                 encodeURIComponent(shop.id);
 
         });
@@ -333,19 +334,20 @@ function renderMerchantProducts(
                 return;
             }
 
-            const added = window.HaatNovaCart.addToCart({
-
+            const payload = {
                 id: product.id,
                 name: product.name,
                 price: product.price,
                 image: product.image,
                 merchantId: product.merchantId,
                 merchantName: product.merchantName
+            };
 
-            });
+            // Support both addProduct (cart.js) and addToCart (alias)
+            const added = (window.HaatNovaCart.addProduct || window.HaatNovaCart.addToCart)(payload);
 
             if (added) {
-                alert("পণ্য কার্টে যোগ হয়েছে!");
+                alert("পণ্য কার্টে যোগ হয়েছে!");
             }
 
         });

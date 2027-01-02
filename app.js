@@ -1,7 +1,7 @@
 /* =====================================
    HAATNOVA - MAIN APPLICATION
    File: app.js
-   Connected with cart.js & location.js
+   Connected with cart.js, location.js, Firebase
 ===================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -249,24 +249,148 @@ function openLogin() {
   `);
 }
 
-/* ---------- CHECKOUT ---------- */
+/* ---------- CHECKOUT (Dynamic + Premium Payment Popup) ---------- */
 
-function checkout() {
+async function loadEnabledPaymentMethods() {
+  if (!window.db) return [];
+  const snap = await window.db.collection("paymentMethods").get();
+  const list = [];
+  snap.forEach(doc => {
+    const d = doc.data();
+    if (d.enabled) list.push({ id: doc.id, ...d });
+  });
+  list.sort((a, b) => (a.order || 0) - (b.order || 0));
+  return list;
+}
+
+async function checkout() {
   const loc = window.HNLocation?.getLocation();
 
   if (!loc || !loc.address) {
     showModal("ঠিকানা প্রয়োজন", `
-      <p>অর্ডার করতে ডেলিভারি ঠিকানা দিতে হবে।</p>
+      <p>অর্ডার করতে আগে ডেলিভারি ঠিকানা দিতে হবে।</p>
       <button class="modal-action" onclick="openLocation()">ঠিকানা দিন</button>
     `);
     return;
   }
 
-  showModal("অর্ডার নিশ্চিত করুন", `
-    <p><b>ডেলিভারি ঠিকানা:</b><br>${loc.address}</p>
-    <p>অর্ডার নিশ্চিত করতে কাস্টমার অ্যাকাউন্টে লগইন করুন।</p>
-    <button class="modal-action" onclick="openLogin()">লগইন করুন</button>
+  const methods = await loadEnabledPaymentMethods();
+
+  if (!methods.length) {
+    showModal("পেমেন্ট মেথড নেই", `<p>বর্তমানে কোনো পেমেন্ট মেথড চালু নেই। অ্যাডমিন প্যানেল থেকে যোগ করুন।</p>`);
+    return;
+  }
+
+  const items = window.HaatNovaCart ? window.HaatNovaCart.getCart() : [];
+  const total = window.HaatNovaCart
+    ? window.HaatNovaCart.getCartTotal()
+    : items.reduce((s, p) => s + p.price * (p.qty || p.quantity || 0), 0);
+
+  const deliveryCharge = 30;
+  const grandTotal = total + deliveryCharge;
+
+  showModal("চেকআউট", `
+    <div class="co-wrap">
+      <div class="co-address">
+        <small>ডেলিভারি ঠিকানা</small>
+        <div>${loc.address}</div>
+      </div>
+
+      <div class="co-summary">
+        <div class="co-row"><span>সাবটোটাল</span><span>৳${total}</span></div>
+        <div class="co-row"><span>ডেলিভারি চার্জ</span><span>৳${deliveryCharge}</span></div>
+        <div class="co-row total"><span>মোট</span><span>৳${grandTotal}</span></div>
+      </div>
+
+      <h4 class="co-title">পেমেন্ট মেথড বেছে নিন</h4>
+
+      <div class="co-payments" id="coPayments">
+        ${methods.map((m, idx) => `
+          <label class="co-pay ${idx === 0 ? "active" : ""}">
+            <input type="radio" name="paymethod" value="${m.id}" ${idx === 0 ? "checked" : ""}>
+            <span class="co-pay-icon">
+              ${m.icon
+                ? `<img src="${m.icon}" alt="${m.name}">`
+                : `<span class="co-cash">৳</span>`}
+            </span>
+            <span class="co-pay-text">
+              <b>${m.name}</b>
+              ${m.subtitle ? `<small>${m.subtitle}</small>` : ""}
+            </span>
+            <span class="co-pay-check">✓</span>
+          </label>
+        `).join("")}
+      </div>
+
+      <button class="modal-action" onclick="placeOrderFromCheckout()">অর্ডার নিশ্চিত করুন · ৳${grandTotal}</button>
+      <p style="font-size:11px;text-align:center;margin-top:8px;">অর্ডার নিশ্চিত করতে লগইন থাকা প্রয়োজন</p>
+    </div>
   `);
+
+  document.querySelectorAll(".co-pay").forEach(label => {
+    label.addEventListener("click", () => {
+      document.querySelectorAll(".co-pay").forEach(l => l.classList.remove("active"));
+      label.classList.add("active");
+    });
+  });
+}
+
+async function placeOrderFromCheckout() {
+  const selected = document.querySelector('input[name="paymethod"]:checked');
+  const paymentMethod = selected ? selected.value : null;
+
+  if (!paymentMethod) {
+    toast("পেমেন্ট মেথড বেছে নিন");
+    return;
+  }
+
+  if (!window.HaatNovaOrders || !window.HaatNovaCart) {
+    showModal("অর্ডার ব্যর্থ", `<p>Orders বা Cart সিস্টেম লোড হয়নি।</p>`);
+    return;
+  }
+
+  const cartItems = window.HaatNovaCart.getCart();
+  if (!cartItems.length) {
+    showModal("কার্ট খালি", `<p>আপনার কার্টে কোনো পণ্য নেই।</p>`);
+    return;
+  }
+
+  const user = window.auth?.currentUser;
+  if (!user) {
+    showModal("লগইন প্রয়োজন", `
+      <p>অর্ডার নিশ্চিত করার জন্য লগইন করুন।</p>
+      <button class="modal-action" onclick="openLogin()">লগইন করুন</button>
+    `);
+    return;
+  }
+
+  const loc = window.HNLocation?.getLocation() || {};
+
+  try {
+    const res = await window.HaatNovaOrders.placeOrder({
+      items: cartItems,
+      address: {
+        fullAddress: loc.address || "",
+        area: loc.area || "",
+        city: loc.city || "",
+        latitude: loc.latitude || null,
+        longitude: loc.longitude || null
+      },
+      paymentMethod,
+      deliveryCharge: 30
+    });
+
+    showModal("অর্ডার সফল হয়েছে 🎉", `
+      <p>আপনার অর্ডার নম্বর: <b>${res.orderNumber}</b></p>
+      <p>মোট মূল্য: <b>৳${res.total}</b></p>
+      <p>পেমেন্ট মেথড: <b>${paymentMethod}</b></p>
+      <p>অর্ডার ট্র্যাক করতে "অর্ডার ট্র্যাক করুন" মেনু ব্যবহার করুন।</p>
+    `);
+
+    if (typeof updateCartCount === "function") updateCartCount();
+  } catch (err) {
+    showModal("অর্ডার ব্যর্থ", `<p>${err.message || "অর্ডার করা যায়নি"}</p>`);
+  }
 }
 
 /* ---------- MERCHANT ---------- */
@@ -362,6 +486,92 @@ function toast(message) {
   }, 2500);
 }
 
+/* ---------- PWA INSTALL SYSTEM (মোবাইলে ডাউনলোড/ইনস্টল) ---------- */
+
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  if ($("haatnovaInstallBanner")) return;
+
+  const banner = document.createElement("div");
+  banner.id = "haatnovaInstallBanner";
+  banner.innerHTML = `
+    <img src="logo.png" alt="HaatNova" style="height:42px;width:42px;object-fit:contain;border-radius:10px;">
+    <div style="flex:1">
+      <b style="font-size:13px">HaatNova অ্যাপ ইনস্টল করুন</b><br>
+      <small style="font-size:11px;color:#718078">মোবাইলের হোম স্ক্রিনে যোগ করুন, দ্রুত অ্যাক্সেস পান</small>
+    </div>
+    <button id="installBtn" style="background:#087f5b;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:12px">ইনস্টল</button>
+    <button id="installClose" style="background:none;border:0;font-size:18px;color:#888;cursor:pointer">×</button>
+  `;
+
+  banner.style.cssText = `
+    position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+    width:calc(100% - 24px); max-width:420px; background:#fff;
+    border:1px solid #e8eeeb; border-radius:16px; padding:10px 12px;
+    display:flex; align-items:center; gap:10px;
+    box-shadow:0 12px 35px rgba(18,56,39,.18); z-index:80;
+  `;
+
+  document.body.appendChild(banner);
+
+  $("installBtn").onclick = async () => {
+    if (!deferredInstallPrompt) {
+      toast("এই ব্রাউজারে ইনস্টল সাপোর্ট নেই");
+      banner.remove();
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice.outcome === "accepted") {
+      toast("অ্যাপ ইনস্টল হয়েছে 🎉");
+    }
+    deferredInstallPrompt = null;
+    banner.remove();
+  };
+
+  $("installClose").onclick = () => banner.remove();
+}
+
+function manualInstallHint() {
+  const ua = navigator.userAgent || "";
+  const isiOS = /iPhone|iPad|iPod/i.test(ua);
+  if (isiOS) {
+    showModal("অ্যাপ ইনস্টল করুন", `
+      <p>iPhone-এ ইনস্টল করতে:</p>
+      <p>১. নিচের শেয়ার বাটনে (□↑) চাপুন।<br>
+      ২. "Add to Home Screen" বেছে নিন।<br>
+      ৩. "Add" চাপুন।</p>
+    `);
+  } else {
+    showModal("অ্যাপ ইনস্টল করুন", `
+      <p>ব্রাউজারের মেনু (⋮) খুলে <b>"Install app"</b> বা <b>"Add to Home screen"</b> বেছে নিন।</p>
+    `);
+  }
+}
+
+window.installHaatNovaApp = () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+  } else {
+    manualInstallHint();
+  }
+};
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(err => {
+      console.warn("SW registration failed:", err);
+    });
+  });
+}
+
 /* ---------- EVENT LISTENERS ---------- */
 
 function initializeApp() {
@@ -419,6 +629,14 @@ function initializeApp() {
     }
   }
 
+  // PWA manual install option (إذا beforeinstallprompt না আসে)
+  const installLink = document.createElement("a");
+  installLink.href = "#";
+  installLink.textContent = "📲 অ্যাপ ইনস্টল করুন";
+  installLink.style.cssText = "color:#087f5b;font-weight:800;font-size:13px;display:block;margin-top:8px;text-decoration:none";
+  installLink.onclick = (e) => { e.preventDefault(); window.installHaatNovaApp(); };
+  document.querySelector("footer .footer-grid")?.appendChild(installLink);
+
   updateCartCount();
   renderShops();
   renderProducts();
@@ -434,6 +652,7 @@ window.openShop = openShop;
 window.openCart = openCart;
 window.openLogin = openLogin;
 window.checkout = checkout;
+window.placeOrderFromCheckout = placeOrderFromCheckout;
 window.openMerchant = openMerchant;
 window.openLocation = openLocation;
 window.saveAreaFromModal = saveAreaFromModal;

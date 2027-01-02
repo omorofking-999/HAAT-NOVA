@@ -1,12 +1,12 @@
 /* =====================================
    HAATNOVA - MAIN APPLICATION
    File: app.js
+   Connected with cart.js & location.js
 ===================================== */
 
 const $ = (id) => document.getElementById(id);
 
 let activeCat = "সব";
-let cart = JSON.parse(localStorage.getItem("haatnova_cart") || "[]");
 
 const shops = [
   {id:1,name:"নওরোজ বিরিয়ানি হাউস",cat:"Food",desc:"বিরিয়ানি • বাংলা খাবার",rating:"4.8",time:"২৫–৩৫ মিনিট",fee:30,emoji:"🍛",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700"},
@@ -28,16 +28,86 @@ const products = [
   {id:8,name:"দুধ (১ লিটার)",shop:"সবুজ বাজার",price:90,emoji:"🥛",cat:"Grocery"}
 ];
 
-/* ---------- STORAGE ---------- */
+/* ---------- CART (uses HaatNovaCart API when available) ---------- */
 
-function saveCart() {
-  localStorage.setItem("haatnova_cart", JSON.stringify(cart));
-  updateCartCount();
+function getCart() {
+  if (window.HaatNovaCart) return window.HaatNovaCart.getCart();
+  try { return JSON.parse(localStorage.getItem("haatnova_cart") || "[]"); }
+  catch { return []; }
 }
 
 function updateCartCount() {
   const count = $("cartCount");
-  if (count) count.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+  const total = window.HaatNovaCart
+    ? window.HaatNovaCart.getCartCount()
+    : getCart().reduce((sum, item) => sum + Number(item.qty || item.quantity || 0), 0);
+  if (count) count.textContent = total;
+}
+
+function addCart(productId) {
+  const product = products.find(p => p.id === productId);
+  if (!product) return;
+
+  if (window.HaatNovaCart) {
+    window.HaatNovaCart.addProduct({ ...product, qty: 1 });
+  } else {
+    const items = getCart();
+    const existing = items.find(p => p.id === productId);
+    if (existing) existing.qty = Number(existing.qty || 0) + 1;
+    else items.push({ ...product, qty: 1 });
+    localStorage.setItem("haatnova_cart", JSON.stringify(items));
+    updateCartCount();
+  }
+
+  toast("পণ্যটি কার্টে যোগ হয়েছে");
+}
+
+function removeCart(productId) {
+  if (window.HaatNovaCart) {
+    const item = window.HaatNovaCart.getCart().find(p => String(p.id) === String(productId));
+    if (!item) return;
+    window.HaatNovaCart.changeQuantity(productId, Number(item.qty || 0) - 1);
+  } else {
+    const items = getCart();
+    const item = items.find(p => p.id === productId);
+    if (!item) return;
+    item.qty -= 1;
+    localStorage.setItem(
+      "haatnova_cart",
+      JSON.stringify(items.filter(p => p.qty > 0))
+    );
+    updateCartCount();
+  }
+  openCart();
+}
+
+function openCart() {
+  const items = getCart();
+  const total = window.HaatNovaCart
+    ? window.HaatNovaCart.getCartTotal()
+    : items.reduce((sum, p) => sum + p.price * (p.qty || p.quantity || 0), 0);
+
+  showModal("আপনার কার্ট",
+    items.length
+      ? `
+        ${items.map(p => `
+          <div class="cart-line">
+            <span>${p.emoji || "🛍️"} ${p.name} × ${p.qty || p.quantity || 0}</span>
+            <b>
+              ৳${p.price * (p.qty || p.quantity || 0)}
+              <button class="open-shop" onclick="removeCart(${p.id})">−</button>
+              <button class="open-shop" onclick="addCart(${p.id});openCart()">+</button>
+            </b>
+          </div>
+        `).join("")}
+        <div class="cart-line">
+          <b>মোট</b>
+          <b>৳${total}</b>
+        </div>
+        <button class="modal-action" onclick="checkout()">অর্ডার করতে এগিয়ে যান</button>
+      `
+      : '<div class="empty">🛒<br>আপনার কার্ট এখনো খালি।</div>'
+  );
 }
 
 /* ---------- SEARCH & CATEGORY ---------- */
@@ -62,7 +132,7 @@ function renderShops() {
       <article class="shop">
         <div class="shop-photo">
           <img src="${shop.img}" alt="${shop.name}" loading="lazy"
-            onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterbegin','<div style=\\'display:grid;place-items:center;height:100%;font-size:65px\\'>${shop.emoji}</div>')">
+            onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('afterbegin','<div style=&quot;display:grid;place-items:center;height:100%;font-size:65px&quot;>${shop.emoji}</div>')">
           <span class="shop-badge">${shop.cat}</span>
         </div>
         <div class="shop-body">
@@ -80,7 +150,7 @@ function renderShops() {
         </div>
       </article>
     `).join("")
-    : '<p class="empty">এই ক্যাটাগরিতে কোনো দোকান পাওয়া যায়নি।</p>';
+    : '<p class="empty">এই ক্যাটাগরিতে কোনো দোকান পাওয়া যায়নি।</p>';
 }
 
 function renderProducts() {
@@ -108,7 +178,7 @@ function renderProducts() {
         </div>
       </article>
     `).join("")
-    : '<p class="empty">কোনো পণ্য পাওয়া যায়নি।</p>';
+    : '<p class="empty">কোনো পণ্য পাওয়া যায়নি।</p>';
 }
 
 function setCategory(category) {
@@ -126,65 +196,6 @@ function setCategory(category) {
   renderProducts();
 }
 
-/* ---------- CART ---------- */
-
-function addCart(productId) {
-  const product = products.find(p => p.id === productId);
-  if (!product) return;
-
-  const existing = cart.find(p => p.id === productId);
-
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cart.push({...product, qty:1});
-  }
-
-  saveCart();
-  toast("পণ্যটি কার্টে যোগ হয়েছে");
-}
-
-function removeCart(productId) {
-  const item = cart.find(p => p.id === productId);
-
-  if (!item) return;
-
-  item.qty -= 1;
-
-  if (item.qty <= 0) {
-    cart = cart.filter(p => p.id !== productId);
-  }
-
-  saveCart();
-  openCart();
-}
-
-function openCart() {
-  const total = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
-
-  showModal("আপনার কার্ট",
-    cart.length
-      ? `
-        ${cart.map(p => `
-          <div class="cart-line">
-            <span>${p.emoji} ${p.name} × ${p.qty}</span>
-            <b>
-              ৳${p.price * p.qty}
-              <button class="open-shop" onclick="removeCart(${p.id})">−</button>
-              <button class="open-shop" onclick="addCart(${p.id});openCart()">+</button>
-            </b>
-          </div>
-        `).join("")}
-        <div class="cart-line">
-          <b>মোট</b>
-          <b>৳${total}</b>
-        </div>
-        <button class="modal-action" onclick="checkout()">অর্ডার করতে এগিয়ে যান</button>
-      `
-      : '<div class="empty">🛒<br>আপনার কার্ট এখনো খালি।</div>'
-  );
-}
-
 /* ---------- SHOP DETAILS ---------- */
 
 function openShop(id) {
@@ -195,7 +206,7 @@ function openShop(id) {
 
   showModal(shop.name, `
     <p>${shop.desc} · ★ ${shop.rating}<br>
-    ডেলিভারি সময়: ${shop.time} · ৳${shop.fee}</p>
+    ডেলিভারি সময়: ${shop.time} · ৳${shop.fee}</p>
     <h4>দোকানের পণ্য</h4>
     ${
       items.length
@@ -207,7 +218,7 @@ function openShop(id) {
             </b>
           </div>
         `).join("")
-        : "<p>এখনো কোনো পণ্য যোগ করা হয়নি।</p>"
+        : "<p>এখনো কোনো পণ্য যোগ করা হয়নি।</p>"
     }
   `);
 }
@@ -230,7 +241,7 @@ function openLogin() {
   showModal("কাস্টমার লগইন", `
     <p>আপনার অ্যাকাউন্টে প্রবেশ করুন।</p>
     <input id="loginEmail" type="email" placeholder="ইমেইল">
-    <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+    <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
     <button class="modal-action" onclick="toast('পরবর্তী ধাপে Firebase Authentication যুক্ত হবে')">
       লগইন
     </button>
@@ -241,8 +252,19 @@ function openLogin() {
 /* ---------- CHECKOUT ---------- */
 
 function checkout() {
-  showModal("অর্ডার করতে এগিয়ে যান", `
-    <p>অর্ডার নিশ্চিত করতে কাস্টমার অ্যাকাউন্ট ও ডেলিভারি ঠিকানা প্রয়োজন।</p>
+  const loc = window.HNLocation?.getLocation();
+
+  if (!loc || !loc.address) {
+    showModal("ঠিকানা প্রয়োজন", `
+      <p>অর্ডার করতে ডেলিভারি ঠিকানা দিতে হবে।</p>
+      <button class="modal-action" onclick="openLocation()">ঠিকানা দিন</button>
+    `);
+    return;
+  }
+
+  showModal("অর্ডার নিশ্চিত করুন", `
+    <p><b>ডেলিভারি ঠিকানা:</b><br>${loc.address}</p>
+    <p>অর্ডার নিশ্চিত করতে কাস্টমার অ্যাকাউন্টে লগইন করুন।</p>
     <button class="modal-action" onclick="openLogin()">লগইন করুন</button>
   `);
 }
@@ -264,51 +286,28 @@ function openMerchant() {
 
 /* ---------- LOCATION ---------- */
 
-function saveLocation() {
-  const input = $("areaInput");
-  const value = input?.value.trim();
-
-  if (!value) {
-    toast("আপনার এলাকার নাম লিখুন");
-    return;
-  }
-
-  localStorage.setItem("haatnova_location", value);
-  $("locationText").textContent = "📍 " + value + " ⌄";
-
-  closeModal();
-  toast("লোকেশন সংরক্ষণ হয়েছে");
-}
-
 function openLocation() {
   showModal("ডেলিভারি লোকেশন", `
     <p>আপনার ডেলিভারি ঠিকানা লিখুন।</p>
     <input id="areaInput" placeholder="এলাকা / ঠিকানা লিখুন">
-    <button class="modal-action" onclick="saveLocation()">লোকেশন সেট করুন</button>
-    <button class="modal-action" style="margin-top:8px" onclick="getGPSLocation()">
+    <button class="modal-action" onclick="saveAreaFromModal()">লোকেশন সেট করুন</button>
+    <button class="modal-action" style="margin-top:8px" onclick="window.HNLocation.getGPSLocation()">
       📍 বর্তমান GPS লোকেশন
     </button>
   `);
 }
 
-function getGPSLocation() {
-  if (!navigator.geolocation) {
-    toast("আপনার ব্রাউজারে GPS সমর্থিত নয়");
-    return;
+function saveAreaFromModal() {
+  const input = $("areaInput");
+  const value = input?.value.trim();
+  if (!value) { toast("আপনার এলাকার নাম লিখুন"); return; }
+  if (window.HNLocation) {
+    window.HNLocation.setManualLocation(value);
+  } else {
+    localStorage.setItem("haatnova_location", value);
+    $("locationText").textContent = "📍 " + value + " ⌄";
   }
-
-  navigator.geolocation.getCurrentPosition(
-    position => {
-      const lat = position.coords.latitude;
-      const lng = position.coords.longitude;
-
-      localStorage.setItem("haatnova_gps", JSON.stringify({lat,lng}));
-
-      toast("GPS লোকেশন পাওয়া গেছে");
-    },
-    () => toast("GPS লোকেশন পাওয়া যায়নি। অনুমতি ও HTTPS পরীক্ষা করুন।"),
-    {enableHighAccuracy:true, timeout:10000}
-  );
+  closeModal();
 }
 
 /* ---------- ORDER TRACKING ---------- */
@@ -406,10 +405,18 @@ function initializeApp() {
     if (event.target.id === "modalOverlay") closeModal();
   });
 
-  const savedLocation = localStorage.getItem("haatnova_location");
-
-  if (savedLocation && $("locationText")) {
-    $("locationText").textContent = "📍 " + savedLocation + " ⌄";
+  if (window.HNLocation) {
+    window.HNLocation.init();
+  } else {
+    const savedLocation = localStorage.getItem("haatnova_location");
+    if (savedLocation && $("locationText")) {
+      try {
+        const parsed = JSON.parse(savedLocation);
+        $("locationText").textContent = "📍 " + (parsed.address || savedLocation) + " ⌄";
+      } catch {
+        $("locationText").textContent = "📍 " + savedLocation + " ⌄";
+      }
+    }
   }
 
   updateCartCount();
@@ -428,7 +435,7 @@ window.openCart = openCart;
 window.openLogin = openLogin;
 window.checkout = checkout;
 window.openMerchant = openMerchant;
-window.saveLocation = saveLocation;
-window.getGPSLocation = getGPSLocation;
+window.openLocation = openLocation;
+window.saveAreaFromModal = saveAreaFromModal;
 window.openTracking = openTracking;
 window.toast = toast;

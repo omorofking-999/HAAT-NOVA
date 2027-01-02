@@ -1,7 +1,6 @@
 /* =========================================
    HAATNOVA LOCATION SYSTEM
    File: location.js
-   Connected with app.js
 ========================================= */
 
 (function () {
@@ -27,11 +26,12 @@
 
       try {
         const parsed = JSON.parse(value);
-        if (parsed && typeof parsed === "object") {
+        if (parsed && typeof parsed === "object" && parsed.address) {
           return parsed;
         }
       } catch (_) {}
 
+      // পুরনো ভার্সনের স্ট্রিং সাপোর্ট
       return {
         address: value,
         type: "manual"
@@ -70,7 +70,7 @@
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        currentLocation.address
+        JSON.stringify(currentLocation)
       );
 
       if (data.type === "gps") {
@@ -83,7 +83,7 @@
         );
       }
     } catch (error) {
-      message("লোকেশন সংরক্ষণ করা যায়নি");
+      message("লোকেশন সংরক্ষণ করা যায়নি");
       return false;
     }
 
@@ -110,7 +110,7 @@
       address,
       type: "manual"
     })) {
-      message("ডেলিভারি লোকেশন সংরক্ষণ হয়েছে");
+      message("ডেলিভারি লোকেশন সংরক্ষণ হয়েছে");
       return true;
     }
 
@@ -119,11 +119,11 @@
 
   function getGPSLocation() {
     if (!navigator.geolocation) {
-      message("আপনার ডিভাইসে GPS সমর্থিত নয়");
+      message("আপনার ডিভাইসে GPS সমর্থিত নয়");
       return;
     }
 
-    message("GPS লোকেশন নেওয়া হচ্ছে...");
+    message("GPS লোকেশন নেওয়া হচ্ছে...");
 
     navigator.geolocation.getCurrentPosition(
       async position => {
@@ -156,18 +156,23 @@
           type: "gps"
         });
 
-        message("GPS লোকেশন সংরক্ষণ হয়েছে");
+        message("GPS লোকেশন সংরক্ষণ হয়েছে");
+
+        // মডাল খোলা থাকলে বন্ধ করে দেব
+        if (typeof window.closeModal === "function") {
+          window.closeModal();
+        }
       },
 
       error => {
         const errors = {
           1: "GPS ব্যবহারের অনুমতি দিন",
-          2: "বর্তমান লোকেশন পাওয়া যাচ্ছে না",
-          3: "GPS অনুরোধের সময় শেষ হয়েছে"
+          2: "বর্তমান লোকেশন পাওয়া যাচ্ছে না",
+          3: "GPS অনুরোধের সময় শেষ হয়েছে"
         };
 
         message(
-          errors[error.code] || "লোকেশন পাওয়া যায়নি"
+          errors[error.code] || "লোকেশন পাওয়া যায়নি"
         );
       },
 
@@ -190,7 +195,7 @@
       new Event("haatnova:locationChanged")
     );
 
-    message("লোকেশন মুছে ফেলা হয়েছে");
+    message("লোকেশন মুছে ফেলা হয়েছে");
   }
 
   function init() {
@@ -211,8 +216,6 @@
   // Global access
   window.setDeliveryLocation = setManualLocation;
   window.getDeliveryLocation = getLocation;
-
-  // app.js-এর GPS ফাংশনের সঙ্গে সংযোগ
   window.getGPSLocation = getGPSLocation;
 
   if (document.readyState === "loading") {

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HaatNova — এডমিন প্যানেল</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="panels.css">
 </head>
@@ -11,7 +12,9 @@
 
 <header class="panel-header">
   <div class="panel-nav">
-    <a class="brand" href="hnindex.html"><span class="brand-mark">হ</span>Haat<em>Nova</em></a>
+    <a class="brand" href="hnindex.html">
+      <img src="logo.png" alt="HaatNova" style="height:42px;width:auto;">
+    </a>
     <h1>🛡️ এডমিন প্যানেল</h1>
     <a href="hnindex.html" class="panel-back">← হোমে ফিরুন</a>
   </div>
@@ -81,7 +84,7 @@
         <div class="panel-row" style="justify-content:space-between">
           <div>
             <h2>এডমিন ড্যাশবোর্ড</h2>
-            <p class="panel-sub" style="margin:0">সব দোকান, অর্ডার, রাইডার ও ইউজার নিয়ন্ত্রণ করুন।</p>
+            <p class="panel-sub" style="margin:0">সব দোকান, অর্ডার, রাইডার, ইউজার ও পেমেন্ট নিয়ন্ত্রণ করুন।</p>
           </div>
           <button id="adminLogout" class="panel-btn secondary small">লগআউট</button>
         </div>
@@ -90,6 +93,7 @@
           <button class="panel-tab" data-tab="orders">অর্ডার</button>
           <button class="panel-tab" data-tab="riders">রাইডার</button>
           <button class="panel-tab" data-tab="users">ইউজার</button>
+          <button class="panel-tab" data-tab="payments">পেমেন্ট</button>
         </div>
         <div id="adminTabBody"><p class="panel-note">লোড হচ্ছে...</p></div>
       </section>
@@ -119,6 +123,7 @@
       else if (tab === "orders") await loadOrders(body);
       else if (tab === "riders") await loadRiders(body);
       else if (tab === "users") await loadUsers(body);
+      else if (tab === "payments") await loadPayments(body);
     } catch (e) {
       body.innerHTML = `<p class="panel-msg">${e.message}</p>`;
     }
@@ -204,6 +209,111 @@
     html += `</div>`;
     body.innerHTML = html;
   }
+
+  /* ================= পেমেন্ট মেথড ম্যানেজমেন্ট ================= */
+
+  async function loadPayments(body) {
+    const snap = await window.db.collection("paymentMethods").get();
+    const methods = [];
+    snap.forEach(doc => methods.push({ id: doc.id, ...doc.data() }));
+    methods.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    let html = `<p class="panel-sub">এখান থেকে পেমেন্ট মেথড যোগ করুন, চালু/বন্ধ করুন বা মুছে ফেলুন। কাস্টমারের চেকআউটে শুধু চালু মেথডগুলোই দেখাবে।</p>`;
+
+    if (!methods.length) {
+      html += `<p class="panel-note">এখনো কোনো পেমেন্ট মেথড নেই। নিচ থেকে নতুন যোগ করুন। (Cash on Delivery-র জন্য ছবি ছাড়া ৳ সিম্বল অটো দেখাবে)</p>`;
+    } else {
+      html += `<div class="panel-list">`;
+      methods.forEach(m => {
+        html += `
+          <div class="panel-item">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${m.icon
+                ? `<img src="${m.icon}" alt="" style="height:36px;width:36px;object-fit:contain;border-radius:8px;">`
+                : `<span style="font-size:22px;height:36px;width:36px;display:grid;place-items:center;background:#eaf7f0;border-radius:8px;color:#087f5b;font-weight:900;">৳</span>`}
+              <div>
+                <strong>${m.name}</strong>
+                <small>key: ${m.id} · ${m.enabled ? "চালু" : "বন্ধ"}</small>
+              </div>
+            </div>
+            <div class="panel-row">
+              <label class="shop-toggle">
+                <input type="checkbox" ${m.enabled ? "checked" : ""} onchange="adminTogglePayment('${m.id}', this.checked)">
+                চালু
+              </label>
+              <button class="panel-btn danger small" onclick="adminDeletePayment('${m.id}')">মুছুন</button>
+            </div>
+          </div>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `
+      <div class="panel-card" style="margin-top:18px">
+        <h3>নতুন পেমেন্ট মেথড যোগ করুন</h3>
+        <div class="panel-form">
+          <input id="payName" class="panel-input" placeholder="নাম (যেমন: বিকাশ)">
+          <input id="payKey" class="panel-input" placeholder="Key (ইংরেজিতে, যেমন: bikash)">
+          <input id="payIcon" class="panel-input" placeholder="আইকনের ছবির লিংক / URL (ঐচ্ছিক)">
+          <input id="paySubtitle" class="panel-input" placeholder="ছোট বর্ণনা (ঐচ্ছিক, যেমন: ইনস্ট্যান্ট পেমেন্ট)">
+          <p class="panel-sub" style="font-size:11px;margin:0">ছবি দিতে চাইলে যেকোনো ছবির URL বসান। Cash on Delivery-এর মতো মেথডে ছবি না দিলে অটোমেটিক ৳ সিম্বল দেখাবে।</p>
+          <p id="payMsg" class="panel-msg"></p>
+          <button class="panel-btn" onclick="adminAddPayment()">যোগ করুন</button>
+        </div>
+      </div>
+    `;
+
+    body.innerHTML = html;
+  }
+
+  window.adminAddPayment = async () => {
+    const name = document.getElementById("payName").value.trim();
+    const key = document.getElementById("payKey").value.trim().toLowerCase();
+    const icon = document.getElementById("payIcon").value.trim();
+    const subtitle = document.getElementById("paySubtitle").value.trim();
+
+    if (!name || !key) {
+      document.getElementById("payMsg").textContent = "নাম ও Key দিন";
+      return;
+    }
+    if (!/^[a-z0-9_]+$/.test(key)) {
+      document.getElementById("payMsg").textContent = "Key শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও _ দিয়ে হতে হবে";
+      return;
+    }
+
+    const docRef = window.db.collection("paymentMethods").doc(key);
+    const snap = await docRef.get();
+    if (snap.exists) {
+      document.getElementById("payMsg").textContent = "এই Key দিয়ে ইতিমধ্যেই একটি মেথড আছে";
+      return;
+    }
+
+    await docRef.set({
+      name,
+      icon,
+      subtitle,
+      enabled: true,
+      order: Date.now(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    toast("পেমেন্ট মেথড যোগ হয়েছে");
+    loadTab("payments");
+  };
+
+  window.adminTogglePayment = async (key, enabled) => {
+    await window.db.collection("paymentMethods").doc(key).update({ enabled });
+    toast(`${key} ${enabled ? "চালু" : "বন্ধ"} হয়েছে`);
+  };
+
+  window.adminDeletePayment = async (key) => {
+    if (!confirm("এই পেমেন্ট মেথডটি মুছে ফেলবেন?")) return;
+    await window.db.collection("paymentMethods").doc(key).delete();
+    toast("মুছে ফেলা হয়েছে");
+    loadTab("payments");
+  };
+
+  /* ================= অন্যান্য অ্যাকশন ================= */
 
   window.adminApproveShop = async (id) => {
     await window.db.collection("merchants").doc(id).update({ status: "active" });

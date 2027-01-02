@@ -29,6 +29,8 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
 .panel-input,.panel-select{border:1px solid #dce8df!important;border-radius:11px!important;padding:12px 13px!important;background:#fff}
 .panel-status{display:inline-block;padding:3px 9px;border-radius:30px;background:#e6f6ed;color:#087f5b;font-size:11px;font-weight:700}
 .panel-status.warn{background:#fff4df;color:#99620b}
+.panel-status.danger{background:#fff0ed;color:#b93828}
+.shop-toggle{background:#eaf7ef;border-radius:12px;padding:9px 12px;font-weight:700;color:#087f5b;display:inline-flex;align-items:center;gap:7px}
 .hn-order-tools{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 17px}
 .hn-order-tools input,.hn-order-tools select{min-width:160px;flex:1;border:1px solid var(--hn-line);border-radius:11px;padding:11px;background:#fff;font:inherit}
 .hn-order-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -150,6 +152,7 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
 
   async function loadTab(tab) {
     const body = $id("adminTabBody");
+    if (!body) return;
     body.innerHTML = `<p class="panel-note">লোড হচ্ছে...</p>`;
     try {
       if (tab === "shops") await loadShops(body);
@@ -158,7 +161,7 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
       else if (tab === "users") await loadUsers(body);
       else if (tab === "payments") await loadPayments(body);
     } catch (e) {
-      body.innerHTML = `<p class="panel-msg">${e.message}</p>`;
+      body.innerHTML = `<p class="panel-msg">লোড ব্যর্থ: ${e.message || ""}</p>`;
     }
   }
 
@@ -168,19 +171,23 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
     let html = `<div class="panel-list">`;
     snap.forEach(doc => {
       const s = doc.data();
+      const active = s.status === "active";
+      const suspended = s.status === "suspended";
       html += `
         <div class="panel-item">
           <div>
             <strong>${s.name || "Unnamed shop"}</strong>
             <small>${s.category || "-"} · ${s.ownerEmail || "-"}</small>
-            <div>${s.status === "active"
+            <div>${active
               ? '<span class="panel-status">Active</span>'
-              : '<span class="panel-status warn">Pending</span>'}</div>
+              : suspended
+                ? '<span class="panel-status danger">Suspended</span>'
+                : '<span class="panel-status warn">Pending</span>'}</div>
           </div>
           <div class="panel-row">
-            ${s.status !== "active"
-              ? `<button class="panel-btn small" onclick="adminApproveShop('${doc.id}')">Approve</button>`
-              : `<button class="panel-btn danger small" onclick="adminSuspendShop('${doc.id}')">Suspend</button>`}
+            ${active
+              ? `<button class="panel-btn danger small" onclick="adminSuspendShop('${doc.id}')">Suspend</button>`
+              : `<button class="panel-btn small" onclick="adminApproveShop('${doc.id}')">Approve</button>`}
           </div>
         </div>`;
     });
@@ -194,9 +201,17 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
       window.db.collection("riders").get()
     ]);
     const riders = [];
-    riderSnap.forEach(d => { const r=d.data(); if(r.status !== "suspended") riders.push({id:d.id,...r}); });
-    const counts = {all:snap.size,pending:0,active:0,delivered:0};
-    snap.forEach(d=>{const st=d.data().orderStatus||"pending";if(st==="pending")counts.pending++;if(["confirmed","preparing","ready_for_pickup","picked_up","on_the_way"].includes(st))counts.active++;if(st==="delivered")counts.delivered++;});
+    riderSnap.forEach(d => {
+      const r = d.data();
+      if (r.status !== "suspended") riders.push({ id: d.id, ...r });
+    });
+    const counts = { all: snap.size, pending: 0, active: 0, delivered: 0 };
+    snap.forEach(d => {
+      const st = d.data().orderStatus || "pending";
+      if (st === "pending") counts.pending++;
+      if (["confirmed", "preparing", "ready_for_pickup", "picked_up", "on_the_way"].includes(st)) counts.active++;
+      if (st === "delivered") counts.delivered++;
+    });
     let html = `<div class="hn-stat-grid">
       <div class="hn-stat"><b>${counts.all}</b><span>সাম্প্রতিক অর্ডার</span></div>
       <div class="hn-stat"><b>${counts.pending}</b><span>নতুন / অপেক্ষমাণ</span></div>
@@ -204,57 +219,75 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
       <div class="hn-stat"><b>${counts.delivered}</b><span>ডেলিভারি সম্পন্ন</span></div>
     </div>
     <div class="hn-order-tools"><input id="hnOrderSearch" placeholder="অর্ডার / কাস্টমারের নাম খুঁজুন"><select id="hnOrderFilter"><option value="">সব স্ট্যাটাস</option><option>pending</option><option>confirmed</option><option>preparing</option><option>ready_for_pickup</option><option>picked_up</option><option>on_the_way</option><option>delivered</option><option>cancelled</option></select></div><div id="hnOrderList">`;
-    if(snap.empty) html += `<p class="panel-note">এখনো কোনো অর্ডার নেই।</p>`;
-    snap.forEach(doc=>{
-      const o=doc.data(), st=o.orderStatus||"pending";
-      const riderOptions = `<option value="">রাইডার নির্বাচন করুন</option>`+riders.map(r=>`<option value="${r.id}" ${o.riderId===r.id?"selected":""}>${r.name||r.email||r.id} ${r.online?"• অনলাইন":"• অফলাইন"}</option>`).join("");
-      const addr=o.address?.fullAddress||o.deliveryAddress||"-";
-      html += `<article class="panel-item hn-order-card" data-search="${String((o.orderNumber||doc.id)+" "+(o.customerName||"")).toLowerCase()}" data-status="${st}">
+    if (snap.empty) html += `<p class="panel-note">এখনো কোনো অর্ডার নেই।</p>`;
+    snap.forEach(doc => {
+      const o = doc.data(), st = o.orderStatus || "pending";
+      const riderOptions = `<option value="">রাইডার নির্বাচন করুন</option>` + riders.map(r =>
+        `<option value="${r.id}" ${o.riderId === r.id ? "selected" : ""}>${r.name || r.email || r.id} ${r.online ? "• অনলাইন" : "• অফলাইন"}</option>`
+      ).join("");
+      const addr = o.address?.fullAddress || o.deliveryAddress || "-";
+      const badgeCls = st === "pending" ? "warn" : (st === "cancelled" || st === "rejected") ? "danger" : "";
+      html += `<article class="panel-item hn-order-card" data-search="${String((o.orderNumber || doc.id) + " " + (o.customerName || "")).toLowerCase()}" data-status="${st}">
         <div style="width:100%">
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${o.orderNumber||doc.id}</strong><span class="panel-status ${st==="pending"?"warn":""}">${st}</span></div>
-          <small>কাস্টমার: ${o.customerName||"-"} · ফোন: ${o.customerPhone||o.phone||"-"}</small>
-          <small>মোট: ৳${o.total||0} · ঠিকানা: ${addr}</small>
-          <small>বর্তমান রাইডার: ${o.riderName|| (o.riderId ? o.riderId : "এখনো অ্যাসাইন হয়নি")}</small>
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${o.orderNumber || doc.id}</strong><span class="panel-status ${badgeCls}">${st}</span></div>
+          <small>কাস্টমার: ${o.customerName || "-"} · ফোন: ${o.customerPhone || o.phone || "-"}</small>
+          <small>মোট: ৳${o.total || 0} · ঠিকানা: ${addr}</small>
+          <small>বর্তমান রাইডার: ${o.riderName || (o.riderId ? o.riderId : "এখনো অ্যাসাইন হয়নি")}</small>
           <div class="hn-order-actions">
             <select id="hn-rider-${doc.id}">${riderOptions}</select>
             <button class="panel-btn small" onclick="adminAssignRider('${doc.id}')">রাইডার অ্যাসাইন</button>
             <select id="hn-status-${doc.id}">
-              ${["pending","confirmed","preparing","ready_for_pickup","picked_up","on_the_way","delivered","cancelled"].map(x=>`<option value="${x}" ${st===x?"selected":""}>${x}</option>`).join("")}
+              ${["pending","confirmed","preparing","ready_for_pickup","picked_up","on_the_way","delivered","cancelled"].map(x => `<option value="${x}" ${st === x ? "selected" : ""}>${x}</option>`).join("")}
             </select>
             <button class="panel-btn secondary small" onclick="adminChangeOrderStatus('${doc.id}')">স্ট্যাটাস আপডেট</button>
           </div>
         </div></article>`;
     });
     html += `</div>`;
-    body.innerHTML=html;
-    const search=document.getElementById("hnOrderSearch"), filter=document.getElementById("hnOrderFilter");
-    const apply=()=>document.querySelectorAll(".hn-order-card").forEach(card=>{
-      const okText=card.dataset.search.includes(search.value.trim().toLowerCase());
-      const okStatus=!filter.value||card.dataset.status===filter.value;
-      card.style.display=okText&&okStatus?"":"none";
-    });
-    search.addEventListener("input",apply);filter.addEventListener("change",apply);
+    body.innerHTML = html;
+    const search = document.getElementById("hnOrderSearch"), filter = document.getElementById("hnOrderFilter");
+    if (search && filter) {
+      const apply = () => document.querySelectorAll(".hn-order-card").forEach(card => {
+        const okText = card.dataset.search.includes(search.value.trim().toLowerCase());
+        const okStatus = !filter.value || card.dataset.status === filter.value;
+        card.style.display = okText && okStatus ? "" : "none";
+      });
+      search.addEventListener("input", apply);
+      filter.addEventListener("change", apply);
+    }
   }
 
   window.adminAssignRider = async id => {
-    const riderId=document.getElementById("hn-rider-"+id).value;
-    if(!riderId) return toast("আগে একজন রাইডার নির্বাচন করুন");
-    const rdoc=await window.db.collection("riders").doc(riderId).get();
-    if(!rdoc.exists) return toast("রাইডার পাওয়া যায়নি");
-    const r=rdoc.data();
-    await window.db.collection("orders").doc(id).update({
-      riderId, riderName:r.name||r.email||"Rider",
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    toast("রাইডার অ্যাসাইন হয়েছে");loadTab("orders");
+    const riderId = document.getElementById("hn-rider-" + id).value;
+    if (!riderId) return toast("আগে একজন রাইডার নির্বাচন করুন");
+    try {
+      const rdoc = await window.db.collection("riders").doc(riderId).get();
+      if (!rdoc.exists) return toast("রাইডার পাওয়া যায়নি");
+      const r = rdoc.data();
+      await window.db.collection("orders").doc(id).update({
+        riderId,
+        riderName: r.name || r.email || "Rider",
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast("রাইডার অ্যাসাইন হয়েছে");
+    } catch (e) {
+      toast("রাইডার অ্যাসাইন ব্যর্থ: " + (e.message || ""));
+    }
+    loadTab("orders");
   };
 
   window.adminChangeOrderStatus = async id => {
-    const status=document.getElementById("hn-status-"+id).value;
-    await window.db.collection("orders").doc(id).update({
-      orderStatus:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    toast("অর্ডার স্ট্যাটাস আপডেট হয়েছে");loadTab("orders");
+    const status = document.getElementById("hn-status-" + id).value;
+    try {
+      await window.db.collection("orders").doc(id).update({
+        orderStatus: status,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast("অর্ডার স্ট্যাটাস আপডেট হয়েছে");
+    } catch (e) {
+      toast("স্ট্যাটাস আপডেট ব্যর্থ: " + (e.message || ""));
+    }
+    loadTab("orders");
   };
 
   async function loadRiders(body) {
@@ -263,17 +296,42 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
     let html = `<div class="panel-list">`;
     snap.forEach(doc => {
       const r = doc.data();
+      const suspended = r.status === "suspended";
       html += `
         <div class="panel-item">
           <div>
             <strong>${r.name || "Rider"}</strong>
-            <small>${r.phone || "-"} · ${r.vehicle || "-"}</small>
+            <small>${r.phone || "-"} · ${r.vehicle || "-"} · ${r.online ? "🟢 অনলাইন" : "⚪ অফলাইন"}</small>
+            <div>${suspended
+              ? '<span class="panel-status danger">Suspended</span>'
+              : '<span class="panel-status">Active</span>'}</div>
+          </div>
+          <div class="panel-row">
+            ${suspended
+              ? `<button class="panel-btn small" onclick="adminApproveRider('${doc.id}')">Reactivate</button>`
+              : `<button class="panel-btn danger small" onclick="adminSuspendRider('${doc.id}')">Suspend</button>`}
           </div>
         </div>`;
     });
     html += `</div>`;
     body.innerHTML = html;
   }
+
+  window.adminSuspendRider = async (id) => {
+    try {
+      await window.db.collection("riders").doc(id).update({ status: "suspended", online: false });
+      toast("রাইডার Suspended হয়েছে");
+    } catch (e) { toast("ব্যর্থ: " + (e.message || "")); }
+    loadTab("riders");
+  };
+
+  window.adminApproveRider = async (id) => {
+    try {
+      await window.db.collection("riders").doc(id).update({ status: "active" });
+      toast("রাইডার Reactivate হয়েছে");
+    } catch (e) { toast("ব্যর্থ: " + (e.message || "")); }
+    loadTab("riders");
+  };
 
   async function loadUsers(body) {
     const snap = await window.db.collection("users").get();
@@ -285,7 +343,7 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
         <div class="panel-item">
           <div>
             <strong>${u.email || doc.id}</strong>
-            <small>role: ${u.role || "customer"}</small>
+            <small>role: ${u.role || "customer"} ${u.name ? "· " + u.name : ""} ${u.phone ? "· " + u.phone : ""}</small>
           </div>
         </div>`;
     });
@@ -364,49 +422,64 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
       return;
     }
 
-    const docRef = window.db.collection("paymentMethods").doc(key);
-    const snap = await docRef.get();
-    if (snap.exists) {
-      document.getElementById("payMsg").textContent = "এই Key দিয়ে ইতিমধ্যেই একটি মেথড আছে";
-      return;
+    try {
+      const docRef = window.db.collection("paymentMethods").doc(key);
+      const snap = await docRef.get();
+      if (snap.exists) {
+        document.getElementById("payMsg").textContent = "এই Key দিয়ে ইতিমধ্যেই একটি মেথড আছে";
+        return;
+      }
+      await docRef.set({
+        name,
+        icon,
+        subtitle,
+        enabled: true,
+        order: Date.now(),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast("পেমেন্ট মেথড যোগ হয়েছে");
+      loadTab("payments");
+    } catch (e) {
+      document.getElementById("payMsg").textContent = "যোগ ব্যর্থ: " + (e.message || "");
     }
-
-    await docRef.set({
-      name,
-      icon,
-      subtitle,
-      enabled: true,
-      order: Date.now(),
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    toast("পেমেন্ট মেথড যোগ হয়েছে");
-    loadTab("payments");
   };
 
   window.adminTogglePayment = async (key, enabled) => {
-    await window.db.collection("paymentMethods").doc(key).update({ enabled });
-    toast(`${key} ${enabled ? "চালু" : "বন্ধ"} হয়েছে`);
+    try {
+      await window.db.collection("paymentMethods").doc(key).update({ enabled });
+      toast(`${key} ${enabled ? "চালু" : "বন্ধ"} হয়েছে`);
+    } catch (e) {
+      toast("আপডেট ব্যর্থ: " + (e.message || ""));
+      loadTab("payments");
+    }
   };
 
   window.adminDeletePayment = async (key) => {
     if (!confirm("এই পেমেন্ট মেথডটি মুছে ফেলবেন?")) return;
-    await window.db.collection("paymentMethods").doc(key).delete();
-    toast("মুছে ফেলা হয়েছে");
+    try {
+      await window.db.collection("paymentMethods").doc(key).delete();
+      toast("মুছে ফেলা হয়েছে");
+    } catch (e) {
+      toast("মুছতে ব্যর্থ: " + (e.message || ""));
+    }
     loadTab("payments");
   };
 
-  /* ================= অন্যান্য অ্যাকশন ================= */
+  /* ================= দোকান অ্যাকশন ================= */
 
   window.adminApproveShop = async (id) => {
-    await window.db.collection("merchants").doc(id).update({ status: "active" });
-    toast("দোকান Approve হয়েছে");
+    try {
+      await window.db.collection("merchants").doc(id).update({ status: "active" });
+      toast("দোকান Approve হয়েছে");
+    } catch (e) { toast("ব্যর্থ: " + (e.message || "")); }
     loadTab("shops");
   };
 
   window.adminSuspendShop = async (id) => {
-    await window.db.collection("merchants").doc(id).update({ status: "suspended" });
-    toast("দোকান Suspend হয়েছে");
+    try {
+      await window.db.collection("merchants").doc(id).update({ status: "suspended" });
+      toast("দোকান Suspend হয়েছে");
+    } catch (e) { toast("ব্যর্থ: " + (e.message || "")); }
     loadTab("shops");
   };
 

@@ -85,9 +85,11 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
   const { $id, msg, toast, requireAuth } = window.HNPanel;
   const root = $id("merchantRoot");
   let currentShopId = null;
+  let currentShopName = "";
 
   function loginUI() {
     currentShopId = null;
+    currentShopName = "";
     root.innerHTML = `
       <section class="panel-card">
         <h2>মার্চেন্ট লগইন / রেজিস্টার</h2>
@@ -137,6 +139,7 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
         await window.db.collection("users").doc(uid).set({
           email,
           role: "merchant",
+          name: shopName,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
@@ -188,6 +191,7 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
     const shopDoc = snap.docs[0];
     const shop = shopDoc.data();
     currentShopId = shopDoc.id;
+    currentShopName = shop.name || "দোকান";
 
     root.innerHTML = `
       <section class="panel-card">
@@ -349,7 +353,7 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
       try {
         await window.db.collection("products").add({
           merchantId: currentShopId,
-          merchantName: (await window.db.collection("merchants").doc(currentShopId).get()).data()?.name || "",
+          merchantName: currentShopName,
           name,
           price,
           category,
@@ -368,17 +372,27 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
   }
 
   window.merchantToggleProduct = async (id, active) => {
-    await window.db.collection("products").doc(id).update({
-      status: active ? "active" : "inactive",
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    toast(active ? "পণ্য সক্রিয় হয়েছে" : "পণ্য নিষ্ক্রিয় হয়েছে");
+    try {
+      await window.db.collection("products").doc(id).update({
+        status: active ? "active" : "inactive",
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast(active ? "পণ্য সক্রিয় হয়েছে" : "পণ্য নিষ্ক্রিয় হয়েছে");
+      loadTab("products");
+    } catch (e) {
+      toast("আপডেট ব্যর্থ: " + (e.message || ""));
+      loadTab("products");
+    }
   };
 
   window.merchantDeleteProduct = async (id) => {
     if (!confirm("পণ্যটি মুছে ফেলবেন?")) return;
-    await window.db.collection("products").doc(id).delete();
-    toast("মুছে ফেলা হয়েছে");
+    try {
+      await window.db.collection("products").doc(id).delete();
+      toast("মুছে ফেলা হয়েছে");
+    } catch (e) {
+      toast("মুছতে ব্যর্থ: " + (e.message || ""));
+    }
     loadTab("products");
   };
 
@@ -481,11 +495,15 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f7f9f7)!important;col
   }
 
   window.merchantSetOrderStatus = async (id, status) => {
-    await window.db.collection("orders").doc(id).update({
-      orderStatus: status,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    toast("অর্ডার " + status + " হয়েছে");
+    try {
+      await window.db.collection("orders").doc(id).update({
+        orderStatus: status,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast("অর্ডার " + status + " হয়েছে");
+    } catch (e) {
+      toast("স্ট্যাটাস আপডেট ব্যর্থ: " + (e.message || ""));
+    }
     loadTab("orders");
   };
 

@@ -124,13 +124,30 @@ async function placeOrder(orderDetails) {
 
     const paymentMethod = orderDetails.paymentMethod;
 
-    const allowedPayments = [
-        "cash_on_delivery",
-        "online"
-    ];
-
-    if (!allowedPayments.includes(paymentMethod)) {
+    if (!paymentMethod || typeof paymentMethod !== "string") {
         throw new Error("Invalid payment method.");
+    }
+
+    // ডাইনামিক চেক: paymentMethods কালেকশনে মেথডটি চালু আছে কিনা
+    try {
+        const pmDoc = await db.collection("paymentMethods").doc(paymentMethod).get();
+        if (!pmDoc.exists || pmDoc.data().enabled !== true) {
+            throw new Error("Invalid payment method.");
+        }
+    } catch (err) {
+        // Firestore রিড ব্যর্থ হলে পুরনো লজিক ফলব্যাক
+        const allowedPayments = [
+            "cash_on_delivery",
+            "bikash",
+            "nagad",
+            "upay",
+            "rocket",
+            "debit_card",
+            "credit_card"
+        ];
+        if (!allowedPayments.includes(paymentMethod)) {
+            throw new Error("Invalid payment method.");
+        }
     }
 
     const totals = hnCalculateOrderTotal(

@@ -3,7 +3,7 @@
    File: sw.js
 ========================================== */
 
-const CACHE_NAME = "haatnova-cache-v2";
+const CACHE_NAME = "haatnova-cache-v3";
 const OFFLINE_URL = "/offline.html";
 
 /* IMPORTANT APP FILES */
@@ -21,9 +21,9 @@ const APP_FILES = [
     "/merchant.js",
     "/panels.css",
     "/panels.js",
-    "/merchant-panel.html",
-    "/rider-panel.html",
-    "/admin-panel.html",
+    "/merchant.html",
+    "/rider.html",
+    "/admin.html",
     "/manifest.json",
     OFFLINE_URL
 ];

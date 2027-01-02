@@ -7,25 +7,51 @@
 <meta name="description" content="HaatNova — আপনার এলাকার খাবার, বাজার ও প্রয়োজনীয় পণ্য এক জায়গায়।">
 <title>HaatNova — আপনার শহরের অনলাইন হাট</title>
 <link rel="stylesheet" href="style.css">
+
+<!-- ব্রাউজার ট্যাবে লোগো দেখানোর জন্য -->
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo.png">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap nav">
-    <a class="brand" href="#"><span class="brand-mark">হ</span>Haat<em>Nova</em></a>
-    <button class="location" id="locationBtn"><small>আপনার ডেলিভারি লোকেশন</small><strong id="locationText">📍 লোকেশন দিন⌄</strong></button>
-    <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="খাবার, দোকান বা পণ্য খুঁজুন..."></label>
-    <div class="nav-actions"><button class="navbtn login" id="loginBtn">লগইন</button><button class="navbtn cartbtn" id="cartBtn">🛒 কার্ট <b class="count" id="cartCount">0</b></button></div>
+    <a class="brand" href="#">
+      <img src="logo.png" alt="HaatNova" style="height:45px;width:auto;">
+    </a>
+    <button class="location" id="locationBtn">
+      <small>আপনার ডেলিভারি লোকেশন</small>
+      <strong id="locationText">📍 লোকেশন দিন⌄</strong>
+    </button>
+    <label class="search">
+      <span>⌕</span>
+      <input id="searchInput" type="search" placeholder="খাবার, দোকান বা পণ্য খুঁজুন...">
+    </label>
+    <div class="nav-actions">
+      <button class="navbtn login" id="loginBtn">লগইন</button>
+      <button class="navbtn cartbtn" id="cartBtn">🛒 কার্ট <b class="count" id="cartCount">0</b></button>
+    </div>
   </div>
 </header>
 <main>
 <section class="hero wrap">
   <div class="hero-card">
-    <div class="hero-copy"><span class="eyebrow">আপনার এলাকার অনলাইন হাট 🧺</span><h1>আপনার প্রয়োজন,<br>এখন হাতের মুঠোয়।</h1><p>পছন্দের খাবার, নিত্যপ্রয়োজনীয় বাজার ও আরও অনেক কিছু—কাছের দোকান থেকে সহজেই অর্ডার করুন।</p><button class="primary" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">কেনাকাটা শুরু করুন →</button></div>
-    <div class="hero-art"><span class="float-tag tag1">⚡ সহজ অর্ডার</span><span class="hero-emoji">🛍️</span><span class="float-tag tag2">🥬 🥐 🍎</span></div>
+    <div class="hero-copy">
+      <span class="eyebrow">আপনার এলাকার অনলাইন হাট 🧺</span>
+      <h1>আপনার প্রয়োজন,<br>এখন হাতের মুঠোয়।</h1>
+      <p>পছন্দের খাবার, নিত্যপ্রয়োজনীয় বাজার ও আরও অনেক কিছু—কাছের দোকান থেকে সহজেই অর্ডার করুন।</p>
+      <button class="primary" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">কেনাকাটা শুরু করুন →</button>
+    </div>
+    <div class="hero-art">
+      <span class="float-tag tag1">⚡ সহজ অর্ডার</span>
+      <span class="hero-emoji">🛍️</span>
+      <span class="float-tag tag2">🥬 🥐 🍎</span>
+    </div>
   </div>
 </section>
 <section class="section wrap" id="categories">
-  <div class="section-head"><div><h2>কী খুঁজছেন আজ?</h2><div class="sub">আপনার পছন্দের ক্যাটাগরি বেছে নিন</div></div></div>
+  <div class="section-head">
+    <div><h2>কী খুঁজছেন আজ?</h2><div class="sub">আপনার পছন্দের ক্যাটাগরি বেছে নিন</div></div>
+  </div>
   <div class="categories" id="categoryGrid">
     <button class="cat active" data-cat="সব"><span class="ico">✨</span><strong>সবকিছু</strong><small>সব ক্যাটাগরি</small></button>
     <button class="cat" data-cat="Food"><span class="ico">🍔</span><strong>Food</strong><small>রেস্টুরেন্ট</small></button>
@@ -36,16 +62,34 @@
   </div>
 </section>
 <section class="section wrap" id="shops">
-  <div class="section-head"><div><h2>কাছাকাছি জনপ্রিয় দোকান</h2><div class="sub">আপনার এলাকার পছন্দের দোকান ও রেস্টুরেন্ট</div></div><a class="seeall" href="#shops">সব দেখুন →</a></div>
-  <div class="quick-strip" id="filters"><button class="chip active" data-filter="সব">সব দোকান</button><button class="chip" data-filter="Food">রেস্টুরেন্ট</button><button class="chip" data-filter="Grocery">গ্রোসারি</button><button class="chip" data-filter="Fashion">ফ্যাশন</button><button class="chip" data-filter="Electronics">ইলেকট্রনিক্স</button></div>
+  <div class="section-head">
+    <div><h2>কাছাকাছি জনপ্রিয় দোকান</h2><div class="sub">আপনার এলাকার পছন্দের দোকান ও রেস্টুরেন্ট</div></div>
+    <a class="seeall" href="#shops">সব দেখুন →</a>
+  </div>
+  <div class="quick-strip" id="filters">
+    <button class="chip active" data-filter="সব">সব দোকান</button>
+    <button class="chip" data-filter="Food">রেস্টুরেন্ট</button>
+    <button class="chip" data-filter="Grocery">গ্রোসারি</button>
+    <button class="chip" data-filter="Fashion">ফ্যাশন</button>
+    <button class="chip" data-filter="Electronics">ইলেকট্রনিক্স</button>
+  </div>
   <div class="shop-grid" id="shopGrid" style="margin-top:15px"></div>
 </section>
 <section class="section wrap">
-  <div class="section-head"><div><h2>জনপ্রিয় পণ্য</h2><div class="sub">দোকান থেকে বেছে নিন আপনার প্রয়োজনীয় পণ্য</div></div><a class="seeall" href="#shops">আরও পণ্য →</a></div>
+  <div class="section-head">
+    <div><h2>জনপ্রিয় পণ্য</h2><div class="sub">দোকান থেকে বেছে নিন আপনার প্রয়োজনীয় পণ্য</div></div>
+    <a class="seeall" href="#shops">আরও পণ্য →</a>
+  </div>
   <div class="product-grid" id="productGrid"></div>
 </section>
 <section class="section wrap">
-  <div class="promo"><div><h2>আপনার দোকান HaatNova-তে আনুন!</h2><p>নিজের দোকান অনলাইনে পরিচালনা করুন এবং আরও কাস্টমারের কাছে পৌঁছান।</p></div><button id="merchantBtn">মার্চেন্ট আবেদন →</button></div>
+  <div class="promo">
+    <div>
+      <h2>আপনার দোকান HaatNova-তে আনুন!</h2>
+      <p>নিজের দোকান অনলাইনে পরিচালনা করুন এবং আরও কাস্টমারের কাছে পৌঁছান।</p>
+    </div>
+    <button id="merchantBtn">মার্চেন্ট আবেদন →</button>
+  </div>
 </section>
 <section class="wrap trust">
   <div class="trust-item"><span class="trust-ico">🛵</span><div><b>সহজ ডেলিভারি</b><small>অর্ডারের আপডেট এক জায়গায়</small></div></div>
@@ -57,7 +101,9 @@
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <a class="brand footer-brand" href="#"><span class="brand-mark">হ</span>Haat<em>Nova</em></a>
+        <a class="brand footer-brand" href="#">
+          <img src="logo.png" alt="HaatNova" style="height:50px;width:auto;">
+        </a>
         <p>আপনার এলাকার দোকান, খাবার ও প্রয়োজনীয় পণ্যকে এক জায়গায় নিয়ে আসার সহজ অনলাইন হাট।</p>
       </div>
       <div>
@@ -74,9 +120,9 @@
       </div>
       <div>
         <h4>প্যানেল</h4>
-        <a href="merchant-panel.html">মার্চেন্ট প্যানেল</a>
-        <a href="rider-panel.html">রাইডার প্যানেল</a>
-        <a href="admin-panel.html">এডমিন প্যানেল</a>
+        <a href="merchant.html">মার্চেন্ট প্যানেল</a>
+        <a href="rider.html">রাইডার প্যানেল</a>
+        <a href="admin.html">এডমিন প্যানেল</a>
       </div>
     </div>
     <div class="copyright">© 2026 HaatNova. সর্বস্বত্ব সংরক্ষিত।</div>
@@ -88,7 +134,15 @@
   <button id="bottomCart"><b>🛒</b>কার্ট</button>
   <button id="bottomAccount"><b>♙</b>অ্যাকাউন্ট</button>
 </nav>
-<div class="overlay" id="modalOverlay"><div class="modal"><div class="modal-head"><h3 id="modalTitle">HaatNova</h3><button class="close" id="closeModal">×</button></div><div id="modalContent"></div></div></div>
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">HaatNova</h3>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
 
 <!-- Firebase v8 compat SDK -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>

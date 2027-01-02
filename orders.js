@@ -51,7 +51,8 @@ function hnValidateOrderItems(items) {
     return items.map(item => {
 
         const price = Number(item.price);
-        const quantity = Number(item.quantity);
+        // cart.js/app.js uses `qty`, legacy uses `quantity`
+        const quantity = Number(item.quantity ?? item.qty);
 
         if (
             !item.id ||
@@ -193,7 +194,7 @@ async function placeOrder(orderDetails) {
         .add(orderData);
 
     /* CLEAR CART AFTER SUCCESS */
-    if (window.HaatNovaCart) {
+    if (window.HaatNovaCart && typeof window.HaatNovaCart.clearCart === "function") {
         window.HaatNovaCart.clearCart();
     }
 
@@ -359,7 +360,7 @@ function getOrderStatusLabel(status) {
         on_the_way: "আপনার পথে",
         delivered: "ডেলিভারি সম্পন্ন",
         cancelled: "অর্ডার বাতিল",
-        rejected: "অর্ডার বাতিল করা হয়েছে"
+        rejected: "অর্ডার বাতিল করা হয়েছে"
     };
 
     return labels[status] || "অজানা অবস্থা";

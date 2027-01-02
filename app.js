@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 let activeCat = "সব";
 
 const shops = [
-  {id:1,name:"নওরোজ বিরিয়ানি হাউস",cat:"Food",desc:"বিরিয়ানি • বাংলা খাবার",rating:"4.8",time:"২৫–৩৫ মিনিট",fee:30,emoji:"🍛",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700"},
+  {id:1,name:"নওরোজ বিরিয়ানি হাউস",cat:"Food",desc:"বিরিয়ানি • বাংলা খাবার",rating:"4.8",time:"২৫–৩৫ মিনিট",fee:30,emoji:"🍛",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700"},
   {id:2,name:"Green Basket Grocery",cat:"Grocery",desc:"ফল • সবজি • নিত্যপণ্য",rating:"4.7",time:"২০–৩০ মিনিট",fee:25,emoji:"🥬",img:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=700"},
   {id:3,name:"Urban Style",cat:"Fashion",desc:"পোশাক • লাইফস্টাইল",rating:"4.6",time:"আজ/আগামীকাল",fee:50,emoji:"👕",img:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700"},
   {id:4,name:"Daily Fresh Bakery",cat:"Food",desc:"বেকারি • কেক • স্ন্যাকস",rating:"4.9",time:"২০–৩০ মিনিট",fee:25,emoji:"🥐",img:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700"},
@@ -18,17 +18,17 @@ const shops = [
 ];
 
 const products = [
-  {id:1,name:"চিকেন বিরিয়ানি",shop:"নওরোজ বিরিয়ানি হাউস",price:180,emoji:"🍛",cat:"Food"},
+  {id:1,name:"চিকেন বিরিয়ানি",shop:"নওরোজ বিরিয়ানি হাউস",price:180,emoji:"🍛",cat:"Food"},
   {id:2,name:"তাজা আপেল (১ কেজি)",shop:"Green Basket Grocery",price:220,emoji:"🍎",cat:"Grocery"},
   {id:3,name:"ক্লাসিক টি-শার্ট",shop:"Urban Style",price:450,emoji:"👕",cat:"Fashion"},
   {id:4,name:"বাটার ক্রসোঁ",shop:"Daily Fresh Bakery",price:90,emoji:"🥐",cat:"Food"},
-  {id:5,name:"ওয়্যারলেস ইয়ারবাড",shop:"Nova Electronics",price:1290,emoji:"🎧",cat:"Electronics"},
+  {id:5,name:"ওয়্যারলেস ইয়ারবাড",shop:"Nova Electronics",price:1290,emoji:"🎧",cat:"Electronics"},
   {id:6,name:"তাজা সবজি প্যাক",shop:"সবুজ বাজার",price:150,emoji:"🥦",cat:"Grocery"},
   {id:7,name:"চকলেট কেক",shop:"Daily Fresh Bakery",price:550,emoji:"🍰",cat:"Food"},
   {id:8,name:"দুধ (১ লিটার)",shop:"সবুজ বাজার",price:90,emoji:"🥛",cat:"Grocery"}
 ];
 
-/* ---------- CART (uses HaatNovaCart API when available) ---------- */
+/* ---------- CART ---------- */
 
 function getCart() {
   if (window.HaatNovaCart) return window.HaatNovaCart.getCart();
@@ -235,18 +235,112 @@ function closeModal() {
   $("modalOverlay").classList.remove("show");
 }
 
-/* ---------- LOGIN ---------- */
+/* ---------- LOGIN (Google + Email/Password) ---------- */
 
 function openLogin() {
-  showModal("কাস্টমার লগইন", `
-    <p>আপনার অ্যাকাউন্টে প্রবেশ করুন।</p>
+  const user = window.auth?.currentUser;
+
+  if (user) {
+    showModal("আপনার অ্যাকাউন্ট", `
+      <p><b>লগইন করা আছে:</b><br>${user.email || user.displayName || user.uid}</p>
+      <button class="modal-action" onclick="window.auth.signOut().then(()=>{closeModal();toast('লগআউট হয়েছে')})">লগআউট</button>
+    `);
+    return;
+  }
+
+  showModal("লগইন / সাইনআপ", `
+    <p>Google অথবা ইমেইল দিয়ে প্রবেশ করুন।</p>
+
+    <button id="googleLoginBtn" class="modal-action" style="background:#fff;color:#17211d;border:1px solid #e8eeeb;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" style="height:18px">
+      Google দিয়ে চালিয়ে যান
+    </button>
+
+    <div style="text-align:center;color:#718078;font-size:11px;margin:8px 0">অথবা</div>
+
     <input id="loginEmail" type="email" placeholder="ইমেইল">
     <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
-    <button class="modal-action" onclick="toast('পরবর্তী ধাপে Firebase Authentication যুক্ত হবে')">
-      লগইন
-    </button>
-    <p>নতুন কাস্টমার? রেজিস্ট্রেশন সুবিধা পরবর্তী ধাপে যুক্ত হবে।</p>
+    <button class="modal-action" onclick="emailLogin()">লগইন করুন</button>
+    <button class="modal-action" style="background:#eaf7f0;color:#087f5b;margin-top:8px" onclick="emailRegister()">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+    <p style="font-size:11px;text-align:center;margin-top:10px;color:#718078">লগইনের পর আপনি অর্ডার করতে পারবেন</p>
   `);
+
+  $("googleLoginBtn")?.addEventListener("click", googleLogin);
+}
+
+async function googleLogin() {
+  if (!window.auth) { toast("Firebase Auth লোড হয়নি"); return; }
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const result = await window.auth.signInWithPopup(provider);
+    const user = result.user;
+
+    if (window.db) {
+      await window.db.collection("users").doc(user.uid).set({
+        email: user.email || "",
+        name: user.displayName || "",
+        photo: user.photoURL || "",
+        role: "customer",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    }
+
+    closeModal();
+    toast("স্বাগতম, " + (user.displayName || user.email));
+  } catch (e) {
+    toast(e.message || "Google লগইন ব্যর্থ");
+  }
+}
+
+async function emailLogin() {
+  const email = $("loginEmail")?.value.trim();
+  const password = $("loginPassword")?.value;
+  if (!email || !password) { toast("ইমেইল ও পাসওয়ার্ড দিন"); return; }
+  if (!window.auth) { toast("Firebase Auth লোড হয়নি"); return; }
+
+  try {
+    const cred = await window.auth.signInWithEmailAndPassword(email, password);
+    const user = cred.user;
+
+    if (window.db) {
+      await window.db.collection("users").doc(user.uid).set({
+        email: user.email,
+        role: "customer",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    }
+
+    closeModal();
+    toast("লগইন সফল");
+  } catch (e) {
+    toast(e.message || "লগইন ব্যর্থ");
+  }
+}
+
+async function emailRegister() {
+  const email = $("loginEmail")?.value.trim();
+  const password = $("loginPassword")?.value;
+  if (!email || !password) { toast("ইমেইল ও পাসওয়ার্ড দিন"); return; }
+  if (password.length < 6) { toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর"); return; }
+  if (!window.auth) { toast("Firebase Auth লোড হয়নি"); return; }
+
+  try {
+    const cred = await window.auth.createUserWithEmailAndPassword(email, password);
+    const user = cred.user;
+
+    if (window.db) {
+      await window.db.collection("users").doc(user.uid).set({
+        email: user.email,
+        role: "customer",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    closeModal();
+    toast("অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম!");
+  } catch (e) {
+    toast(e.message || "রেজিস্ট্রেশন ব্যর্থ");
+  }
 }
 
 /* ---------- CHECKOUT (Dynamic + Premium Payment Popup) ---------- */
@@ -486,7 +580,7 @@ function toast(message) {
   }, 2500);
 }
 
-/* ---------- PWA INSTALL SYSTEM (মোবাইলে ডাউনলোড/ইনস্টল) ---------- */
+/* ---------- PWA INSTALL SYSTEM ---------- */
 
 let deferredInstallPrompt = null;
 
@@ -629,13 +723,16 @@ function initializeApp() {
     }
   }
 
-  // PWA manual install option (إذا beforeinstallprompt না আসে)
-  const installLink = document.createElement("a");
-  installLink.href = "#";
-  installLink.textContent = "📲 অ্যাপ ইনস্টল করুন";
-  installLink.style.cssText = "color:#087f5b;font-weight:800;font-size:13px;display:block;margin-top:8px;text-decoration:none";
-  installLink.onclick = (e) => { e.preventDefault(); window.installHaatNovaApp(); };
-  document.querySelector("footer .footer-grid")?.appendChild(installLink);
+  // PWA install link — ফুটারের適當 জায়গায় যোগ (গ্রিড ভাঙবে না)
+  const installWrap = document.querySelector("#footerMerchant")?.parentElement;
+  if (installWrap && !installWrap.querySelector(".install-app-link")) {
+    const installLink = document.createElement("a");
+    installLink.href = "#";
+    installLink.className = "install-app-link";
+    installLink.textContent = "📲 অ্যাপ ইনস্টল করুন";
+    installLink.onclick = (e) => { e.preventDefault(); window.installHaatNovaApp(); };
+    installWrap.appendChild(installLink);
+  }
 
   updateCartCount();
   renderShops();
@@ -651,6 +748,9 @@ window.removeCart = removeCart;
 window.openShop = openShop;
 window.openCart = openCart;
 window.openLogin = openLogin;
+window.googleLogin = googleLogin;
+window.emailLogin = emailLogin;
+window.emailRegister = emailRegister;
 window.checkout = checkout;
 window.placeOrderFromCheckout = placeOrderFromCheckout;
 window.openMerchant = openMerchant;

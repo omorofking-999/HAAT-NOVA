@@ -3,7 +3,7 @@
    File: sw.js
 ========================================== */
 
-const CACHE_NAME = "haatnova-cache-v3";
+const CACHE_NAME = "haatnova-cache-v4";
 const OFFLINE_URL = "/offline.html";
 
 /* IMPORTANT APP FILES */

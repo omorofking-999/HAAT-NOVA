@@ -540,6 +540,45 @@ function openTracking() {
   `);
 }
 
+/* ---------- HELP LINE (WhatsApp / Telegram / Call / Email) ---------- */
+
+const HELP_CONTACT = {
+  whatsapp: "8801601315117",              // WhatsApp (দেশ কোড ৮৮০ সহ)
+  telegram: "omorofking999",              // Telegram username (@ ছাড়া)
+  phone: "+8801601315117",                // সরাসরি কল
+  email: "omorofking@gmail.com"           // ইমেইল
+};
+
+function openHelp() {
+  showModal("সাহায্য নিন", `
+    <p>আপনার সমস্যা আমাদের জানান — নিচের যেকোনো মাধ্যমে সরাসরি যোগাযোগ করুন:</p>
+
+    <div style="display:grid;gap:10px;margin-top:12px">
+
+      <a class="help-option" href="https://wa.me/${HELP_CONTACT.whatsapp}?text=${encodeURIComponent("আসসালামু আলাইকুম, HaatNova-তে আমার একটি সমস্যা হয়েছে:")}" target="_blank" rel="noopener">
+        <span class="help-ico" style="background:#25D366">🟢</span>
+        <span><b>WhatsApp</b><br><small>${HELP_CONTACT.phone}</small></span>
+      </a>
+
+      <a class="help-option" href="https://t.me/${HELP_CONTACT.telegram}" target="_blank" rel="noopener">
+        <span class="help-ico" style="background:#229ED9">✈️</span>
+        <span><b>Telegram</b><br><small>@${HELP_CONTACT.telegram}</small></span>
+      </a>
+
+      <a class="help-option" href="tel:${HELP_CONTACT.phone}">
+        <span class="help-ico" style="background:#087f5b">📞</span>
+        <span><b>সরাসরি কল</b><br><small>${HELP_CONTACT.phone}</small></span>
+      </a>
+
+      <a class="help-option" href="mailto:${HELP_CONTACT.email}?subject=${encodeURIComponent("HaatNova সহায়তা")}">
+        <span class="help-ico" style="background:#718078">✉️</span>
+        <span><b>ইমেইল</b><br><small>${HELP_CONTACT.email}</small></span>
+      </a>
+
+    </div>
+  `);
+}
+
 /* ---------- TOAST ---------- */
 
 let toastTimer;
@@ -703,6 +742,10 @@ function initializeApp() {
     openTracking();
   });
 
+  // Help line listeners
+  $("helpFloatBtn")?.addEventListener("click", openHelp);
+  $("helpLink")?.addEventListener("click", (e) => { e.preventDefault(); openHelp(); });
+
   $("closeModal")?.addEventListener("click", closeModal);
 
   $("modalOverlay")?.addEventListener("click", event => {
@@ -723,7 +766,7 @@ function initializeApp() {
     }
   }
 
-  // PWA install link — ফুটারের適當 জায়গায় যোগ (গ্রিড ভাঙবে না)
+  // PWA install link
   const installWrap = document.querySelector("#footerMerchant")?.parentElement;
   if (installWrap && !installWrap.querySelector(".install-app-link")) {
     const installLink = document.createElement("a");
@@ -757,4 +800,5 @@ window.openMerchant = openMerchant;
 window.openLocation = openLocation;
 window.saveAreaFromModal = saveAreaFromModal;
 window.openTracking = openTracking;
+window.openHelp = openHelp;
 window.toast = toast;

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HaatNova — রাইডার প্যানেল</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="panels.css">
+
+<style>
+:root{--hn-green:#087f5b;--hn-line:#e5eee8;--hn-ink:#17251f;--hn-muted:#718078}
+body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;color:var(--hn-ink);font-family:"Hind Siliguri",sans-serif}
+.panel-header{background:#fff!important;border-bottom:1px solid var(--hn-line);box-shadow:0 5px 24px #173b2810}
+.panel-main{max-width:1050px!important;padding:28px 16px 60px!important}
+#riderRoot>.panel-card,.panel-card{background:#fff;border:1px solid var(--hn-line)!important;border-radius:20px!important;box-shadow:0 12px 34px #1539270b;padding:22px}
+.panel-btn{border-radius:11px!important;background:var(--hn-green)!important;font-weight:700!important;padding:11px 15px!important}
+.panel-btn.secondary{background:#edf5ef!important;color:#245b40!important}
+.panel-input,.panel-select{border:1px solid #dce8df!important;border-radius:11px!important;padding:12px 13px!important}
+.panel-item{border:1px solid var(--hn-line)!important;border-radius:15px!important;padding:15px!important;margin:10px 0;background:#fff;gap:12px}
+.panel-item small{display:block;color:var(--hn-muted);line-height:1.7;margin-top:4px}
+.panel-status{display:inline-block;padding:3px 9px;border-radius:30px;background:#e6f6ed;color:#087f5b;font-size:11px;font-weight:700}
+.shop-toggle{background:#eaf7ef;border-radius:12px;padding:9px 12px;font-weight:700;color:#087f5b}
+.hn-rider-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hn-rider-badge{background:#eaf7ef;color:#087f5b;padding:6px 11px;border-radius:30px;font-size:12px;font-weight:700}
+@media(max-width:600px){.panel-main{padding:16px 12px 45px!important}.panel-row{flex-wrap:wrap}.panel-item{align-items:flex-start!important;flex-direction:column}}
+</style>
+
+</head>
+<body class="panel-body">
+
+<header class="panel-header">
+  <div class="panel-nav">
+    <a class="brand" href="hnindex.html"><img src="logo.png" alt="HaatNova" style="height:42px;width:auto;max-width:150px;object-fit:contain"></a>
+    <h1>🛵 রাইডার প্যানেল</h1>
+    <a href="hnindex.html" class="panel-back">← হোমে ফিরুন</a>
+  </div>
+</header>
+
+<main class="panel-main">
+  <div id="riderRoot">
+    <section class="panel-card">
+      <h2>রাইডার লগইন / রেজিস্টার</h2>
+      <p class="panel-sub">ডেলিভারি শুরু করতে অ্যাকাউন্ট তৈরি করুন।</p>
+      <div class="panel-form">
+        <input id="rEmail" class="panel-input" type="email" placeholder="ইমেইল">
+        <input id="rPass" class="panel-input" type="password" placeholder="পাসওয়ার্ড">
+        <input id="rName" class="panel-input" placeholder="আপনার নাম (রেজিস্টারের জন্য)">
+        <input id="rPhone" class="panel-input" placeholder="মোবাইল নম্বর (রেজিস্টারের জন্য)">
+        <select id="rVehicle" class="panel-select">
+          <option value="bike">🏍️ মোটরসাইকেল / বাইক</option>
+          <option value="bicycle">🚲 সাইকেল</option>
+          <option value="scooter">🛵 স্কুটার</option>
+        </select>
+        <p id="rMsg" class="panel-msg"></p>
+        <div class="panel-row">
+          <button id="rLoginBtn" class="panel-btn">লগইন</button>
+          <button id="rRegisterBtn" class="panel-btn secondary">নতুন রাইডার রেজিস্টার</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="firebase-config.js"></script>
+<script src="panels.js"></script>
+<script>
+(function () {
+  const { $id, msg, toast, requireAuth } = window.HNPanel;
+  const root = $id("riderRoot");
+
+  let watchId = null;
+
+  function stopWatching() {
+    if (watchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
+  }
+
+  function loginUI() {
+    stopWatching();
+    root.innerHTML = `
+      <section class="panel-card">
+        <h2>রাইডার লগইন / রেজিস্টার</h2>
+        <p class="panel-sub">ডেলিভারি শুরু করতে অ্যাকাউন্ট তৈরি করুন।</p>
+        <div class="panel-form">
+          <input id="rEmail" class="panel-input" type="email" placeholder="ইমেইল">
+          <input id="rPass" class="panel-input" type="password" placeholder="পাসওয়ার্ড">
+          <input id="rName" class="panel-input" placeholder="আপনার নাম (রেজিস্টারের জন্য)">
+          <input id="rPhone" class="panel-input" placeholder="মোবাইল নম্বর (রেজিস্টারের জন্য)">
+          <select id="rVehicle" class="panel-select">
+            <option value="bike">🏍️ মোটরসাইকেল / বাইক</option>
+            <option value="bicycle">🚲 সাইকেল</option>
+            <option value="scooter">🛵 স্কুটার</option>
+          </select>
+          <p id="rMsg" class="panel-msg"></p>
+          <div class="panel-row">
+            <button id="rLoginBtn" class="panel-btn">লগইন</button>
+            <button id="rRegisterBtn" class="panel-btn secondary">নতুন রাইডার রেজিস্টার</button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    $id("rLoginBtn").addEventListener("click", async () => {
+      const email = $id("rEmail").value.trim();
+      const password = $id("rPass").value;
+      if (!email || !password) return msg("rMsg", "ইমেইল ও পাসওয়ার্ড দিন");
+      try {
+        msg("rMsg", "লগইন হচ্ছে...");
+        await window.auth.signInWithEmailAndPassword(email, password);
+        const user = await requireAuth("rider");
+        if (user && user.__wrongRole) {
+          await window.auth.signOut();
+          msg("rMsg", "এই অ্যাকাউন্টটি রাইডার নয় (role: " + user.actualRole + ")");
+          return;
+        }
+        bootRider();
+      } catch (e) { msg("rMsg", e.message); }
+    });
+
+    $id("rRegisterBtn").addEventListener("click", async () => {
+      const email = $id("rEmail").value.trim();
+      const password = $id("rPass").value;
+      const name = $id("rName").value.trim();
+      const phone = $id("rPhone").value.trim();
+      const vehicle = $id("rVehicle").value;
+
+      if (!email || !password || !name || !phone) {
+        return msg("rMsg", "সব ঘর পূরণ করুন");
+      }
+      try {
+        msg("rMsg", "রেজিস্টার হচ্ছে...");
+        const cred = await window.auth.createUserWithEmailAndPassword(email, password);
+        const uid = cred.user.uid;
+
+        await window.db.collection("users").doc(uid).set({
+          email,
+          role: "rider",
+          name,
+          phone,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        await window.db.collection("riders").doc(uid).set({
+          name,
+          phone,
+          vehicle,
+          email,
+          status: "active",
+          online: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        toast("রাইডার রেজিস্ট্রেশন সফল");
+        bootRider();
+      } catch (e) { msg("rMsg", e.message); }
+    });
+  }
+
+  async function bootRider() {
+    root.innerHTML = `<section class="panel-card"><p class="panel-note">লোড হচ্ছে...</p></section>`;
+
+    const user = await requireAuth("rider");
+    if (!user || user.__wrongRole) return loginUI();
+
+    root.innerHTML = `
+      <section class="panel-card">
+        <div class="panel-row" style="justify-content:space-between">
+          <div>
+            <h2>🛵 রাইডার ড্যাশবোর্ড</h2>
+            <p class="panel-sub" style="margin:0">লগইন: ${user.email || user.uid}</p>
+          </div>
+          <div class="panel-row">
+            <label class="shop-toggle">
+              <input type="checkbox" id="onlineToggle">
+              অনলাইন
+            </label>
+            <button id="rLogout" class="panel-btn secondary small">লগআউট</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <h3>আমার অ্যাসাইনড অর্ডার</h3>
+        <div id="riderOrders" class="panel-list"><p class="panel-note">লোড হচ্ছে...</p></div>
+      </section>
+    `;
+
+    $id("rLogout").addEventListener("click", async () => {
+      stopWatching();
+      await window.auth.signOut();
+      loginUI();
+    });
+
+    $id("onlineToggle").addEventListener("change", async (e) => {
+      const online = e.target.checked;
+      await window.db.collection("riders").doc(user.uid).set(
+        { online, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+
+      if (online) startLocationSharing(user.uid);
+      else stopWatching();
+
+      toast(online ? "অনলাইন হয়েছেন — লোকেশন শেয়ার হচ্ছে" : "অফলাইন হয়েছেন");
+    });
+
+    loadRiderOrders(user.uid);
+  }
+
+  function startLocationSharing(riderId) {
+    if (!navigator.geolocation) return toast("GPS সমর্থিত নয়");
+    if (watchId !== null) return;
+
+    watchId = navigator.geolocation.watchPosition(
+      async pos => {
+        try {
+          await window.db.collection("riders").doc(riderId).set({
+            lastLocation: {
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }
+          }, { merge: true });
+        } catch (e) { /* ignore */ }
+      },
+      err => console.warn("GPS error:", err.message),
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    );
+  }
+
+  async function loadRiderOrders(riderId) {
+    const wrap = $id("riderOrders");
+    if (!wrap) return;
+
+    const snap = await window.db.collection("orders")
+      .where("riderId", "==", riderId)
+      .get();
+
+    if (snap.empty) {
+      wrap.innerHTML = `<p class="panel-note">আপনার কোনো অ্যাসাইনড অর্ডার নেই।</p>`;
+      return;
+    }
+
+    let html = "";
+    snap.forEach(doc => {
+      const o = doc.data();
+      const status = o.orderStatus || "pending";
+
+      const actions = [];
+      if (status === "confirmed" || status === "preparing" || status === "ready_for_pickup") {
+        actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','picked_up')">পিকআপ সম্পন্ন</button>`);
+      }
+      if (status === "picked_up") {
+        actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','on_the_way')">পথে আছি</button>`);
+      }
+      if (status === "on_the_way") {
+        actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','delivered')">ডেলিভারি সম্পন্ন</button>`);
+      }
+
+      html += `
+        <div class="panel-item">
+          <div>
+            <strong>${o.orderNumber || doc.id}</strong>
+            <small>${o.customerName || "-"} · ৳${o.total} · <span class="panel-status">${status}</span></small>
+            <small>ঠিকানা: ${o.address?.fullAddress || "-"}</small>
+          </div>
+          <div class="panel-row">${actions.join(" ")}</div>
+        </div>`;
+    });
+
+    wrap.innerHTML = html;
+  }
+
+  window.riderSetStatus = async (orderId, status) => {
+    await window.db.collection("orders").doc(orderId).update({
+      orderStatus: status,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast("স্ট্যাটাস: " + status);
+    const user = window.auth.currentUser;
+    if (user) loadRiderOrders(user.uid);
+  };
+
+  window.auth?.onAuthStateChanged(async user => {
+    if (!user) return loginUI();
+    const res = await requireAuth("rider");
+    if (res && res.__wrongRole) return loginUI();
+    bootRider();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="HaatNova — খাবার, গ্রোসারি, ফ্যাশন ও দৈনন্দিন প্রয়োজনের জন্য আপনার অনলাইন মার্কেটপ্লেস।">
+<title>HaatNova — আপনার অনলাইন মার্কেটপ্লেস</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--green:#087f5b;--green2:#0ca678;--ink:#17251f;--muted:#718078;--line:#e8efeb;--soft:#f5faf7;--orange:#ff8a3d;--shadow:0 14px 40px rgba(21,57,39,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font-family:"Hind Siliguri",sans-serif;font-size:15px}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(1180px,calc(100% - 36px));margin:auto}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{min-height:78px;display:flex;align-items:center;gap:22px}.brand{display:flex;align-items:center;flex:0 0 auto}.brand img{width:auto;height:48px;max-width:170px;object-fit:contain}
+.location{border:0;background:#f4f8f5;border-radius:13px;padding:8px 13px;text-align:left;min-width:160px;color:var(--ink)}.location small{display:block;font-size:10px;color:var(--muted)}.location strong{font-size:13px;font-weight:700}
+.search{height:46px;display:flex;align-items:center;gap:10px;flex:1;background:#f5f8f6;border:1px solid transparent;border-radius:13px;padding:0 15px;color:#829087}.search:focus-within{border-color:#9ed8bd;background:white}.search span{font-size:24px}.search input{border:0;outline:0;background:transparent;width:100%;font-size:13px;color:var(--ink)}
+.nav-actions{display:flex;gap:9px}.navbtn{border:1px solid var(--line);border-radius:12px;padding:10px 15px;background:white;font-weight:700;color:var(--ink)}.navbtn.login{background:var(--green);color:white;border-color:var(--green)}.count{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:20px;background:#e9f7ef;color:var(--green);margin-left:3px}
+.hero{padding:28px 0 12px}.hero-card{min-height:350px;border-radius:27px;overflow:hidden;position:relative;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;padding:48px 6.5%;background:linear-gradient(115deg,#e9f7ef 0%,#f5fbf7 52%,#fff1e7 100%)}.hero-card:after{content:"";position:absolute;width:380px;height:380px;border-radius:50%;right:8%;top:-170px;background:rgba(255,255,255,.45)}
+.hero-copy{position:relative;z-index:2;max-width:550px}.eyebrow{display:inline-flex;background:#d7f1e2;color:#087f5b;padding:7px 13px;border-radius:30px;font-size:12px;font-weight:700}.hero h1{font-size:clamp(34px,5vw,57px);line-height:1.17;letter-spacing:-1.5px;margin:17px 0 12px;font-weight:800}.hero p{font-size:15px;line-height:1.9;color:#617168;max-width:480px;margin:0 0 23px}.primary{border:0;border-radius:12px;padding:13px 21px;background:var(--green);color:#fff;font-weight:700;box-shadow:0 9px 22px #087f5b2a}.primary:hover{background:#066b4d;transform:translateY(-1px)}
+.hero-art{position:relative;z-index:2;min-height:245px;display:grid;place-items:center}.hero-basket{width:210px;height:210px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#e5f5eb);box-shadow:0 22px 50px #28634320;font-size:105px;transform:rotate(-7deg)}.hero-tag{position:absolute;background:#fff;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;font-weight:700}.hero-tag.one{top:25px;right:8px}.hero-tag.two{bottom:16px;left:5px}
+.section{padding:35px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}.section-head h2{font-size:25px;margin:0;font-weight:800;letter-spacing:-.3px}.sub{color:var(--muted);font-size:13px;margin-top:3px}.section-kicker{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}.seeall{color:var(--green);font-weight:700;text-decoration:none;font-size:13px}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.cat-card{border:1px solid var(--line);background:#fff;border-radius:18px;padding:18px 12px 16px;text-align:center;min-height:155px;transition:.2s;box-shadow:0 4px 14px #163d2505}.cat-card:hover{transform:translateY(-4px);border-color:#a8d9bc;box-shadow:var(--shadow)}.cat-icon{height:70px;width:70px;margin:0 auto 10px;border-radius:22px;display:grid;place-items:center;font-size:35px;background:var(--catbg,#eaf7ef)}.cat-card strong{display:block;font-size:15px}.cat-card small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.market-note{margin-top:20px;padding:18px 20px;border:1px dashed #b8d9c5;background:#f7fbf8;border-radius:16px;display:flex;align-items:center;gap:14px}.market-note .note-icon{width:43px;height:43px;border-radius:13px;background:#e3f4e9;display:grid;place-items:center;font-size:22px;flex:0 0 auto}.market-note b{display:block;font-size:14px}.market-note p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{border:1px solid var(--line);border-radius:17px;padding:20px;display:flex;gap:13px;align-items:flex-start}.feature-ico{height:44px;width:44px;border-radius:14px;background:#eaf7ef;display:grid;place-items:center;font-size:21px;flex:0 0 auto}.feature b{font-size:14px}.feature p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+.merchant-banner{border-radius:23px;padding:30px 34px;background:linear-gradient(110deg,#123f2d,#087f5b);color:white;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;position:relative}.merchant-banner:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff25;border-radius:50%;right:22%;top:-120px}.merchant-banner h2{margin:0 0 5px;font-size:25px}.merchant-banner p{margin:0;color:#d5eee0;font-size:13px}.merchant-banner button{position:relative;z-index:2;border:0;border-radius:12px;background:white;color:#087f5b;font-weight:800;padding:12px 18px;white-space:nowrap}
+footer{margin-top:28px;background:#10291f;color:#dce9e0;padding:42px 0 95px}.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}.footer-brand img{height:48px}.footer-grid p{max-width:290px;color:#a9beb0;font-size:12px;line-height:1.9}.footer-grid h4{margin:0 0 13px;color:#fff;font-size:14px}.footer-grid a:not(.brand){display:block;text-decoration:none;color:#b8cbbd;font-size:12px;margin:8px 0}.footer-grid a:hover{color:white}.copyright{border-top:1px solid #ffffff18;margin-top:28px;padding-top:17px;color:#9db2a3;font-size:11px}
+.bottom-nav{display:none}.overlay{display:none;position:fixed;inset:0;background:#10251dcc;z-index:100;align-items:center;justify-content:center;padding:18px}.overlay.show{display:flex}.modal{background:#fff;border-radius:20px;width:min(520px,100%);max-height:85vh;overflow:auto;padding:22px;box-shadow:0 25px 80px #0003}.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}.modal-head h3{margin:0;font-size:19px}.close{border:0;background:#f1f5f2;border-radius:10px;width:34px;height:34px;font-size:23px;color:#526158}.category-dashboard{text-align:center;padding:4px 2px 8px}.dashboard-icon{width:76px;height:76px;border-radius:24px;margin:0 auto 12px;display:grid;place-items:center;font-size:39px;background:#eaf7ef}.category-dashboard h2{font-size:23px;margin:0}.category-dashboard p{color:var(--muted);font-size:13px;line-height:1.8}.empty-state{border:1px dashed #c8d9ce;border-radius:15px;background:#f8fbf9;padding:20px 14px;margin-top:16px}.empty-state .big{font-size:31px}.empty-state b{display:block;margin:5px 0}.empty-state small{color:var(--muted);line-height:1.7}.dashboard-actions{display:flex;gap:9px;margin-top:17px}.dashboard-actions button{flex:1;border:0;border-radius:11px;padding:11px 9px;font-weight:700}.dashboard-primary{background:var(--green);color:white}.dashboard-secondary{background:#edf5ef;color:#236044}
+
+.join-section{padding-top:12px;padding-bottom:22px}.join-heading{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}.join-heading strong{font-size:17px}.join-heading span{font-size:11px;color:var(--muted)}.join-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.join-options button{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink)}.join-options button:hover{border-color:#9ed8bd;background:#f8fcf9}.join-options button>span{grid-row:1/3;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#eaf7ef;font-size:19px}.join-options b{font-size:13px}.join-options small{font-size:10px;color:var(--muted)}.application-form{display:grid;gap:10px}.application-form h4{margin:10px 0 0;font-size:14px;color:var(--green)}.application-form label{display:grid;gap:5px;font-size:12px;color:var(--muted)}.application-form input[type=file]{padding:8px}.application-form input[type=checkbox]{width:auto}.application-form .terms-check{display:flex;align-items:flex-start;gap:8px;line-height:1.6}.form-two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.application-form p{font-size:12px;color:var(--muted);margin:0 0 3px;line-height:1.7}.application-form input,.application-form select,.application-form textarea{width:100%;border:1px solid #dfe9e2;border-radius:10px;padding:11px 12px;outline:none;background:#fff;color:var(--ink);font:inherit;font-size:13px}.application-form input:focus,.application-form select:focus,.application-form textarea:focus{border-color:#71bd91}.application-form button{border:0;border-radius:10px;padding:12px;background:var(--green);color:#fff;font-weight:700}.application-form button:disabled{opacity:.6;cursor:wait}.application-status{font-size:12px;line-height:1.6;color:var(--green);min-height:18px}
+@media(max-width:640px){.join-heading{display:block}.join-heading span{display:block;margin-top:2px}.join-options{grid-template-columns:1fr}.join-options button{padding:10px 12px}}
+.help-fab{position:fixed;right:18px;bottom:92px;z-index:45}.help-fab-btn{width:55px;height:55px;border:0;border-radius:50%;background:var(--green);color:white;font-size:24px;box-shadow:0 9px 28px #087f5b55}.help-hint{position:absolute;right:64px;top:17px;background:#fff;padding:5px 10px;border-radius:8px;font-size:11px;box-shadow:var(--shadow);white-space:nowrap}
+@media(max-width:900px){.nav{gap:12px}.location{min-width:130px}.categories{grid-template-columns:repeat(3,1fr)}.hero-card{padding:35px 5%}.footer-grid{grid-template-columns:1.3fr 1fr 1fr}.footer-grid>div:last-child{grid-column:2/4}}
+@media(max-width:640px){.wrap{width:calc(100% - 28px)}.nav{min-height:66px;display:grid;grid-template-columns:auto 1fr auto;gap:9px}.brand img{height:39px;max-width:118px}.location{grid-column:2;grid-row:1;justify-self:start;min-width:0;padding:6px 9px}.location small{font-size:9px}.location strong{font-size:11px;max-width:145px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.search{grid-column:1/4;grid-row:2;height:42px;margin-bottom:10px}.nav-actions{grid-column:3;grid-row:1}.navbtn{padding:8px 10px;font-size:11px}.navbtn.login{display:none}.hero{padding-top:15px}.hero-card{display:block;min-height:0;padding:25px 22px 20px;border-radius:21px}.hero h1{font-size:34px;margin:12px 0 8px}.hero p{font-size:13px;line-height:1.7}.hero-art{min-height:145px;margin-top:5px}.hero-basket{width:125px;height:125px;font-size:65px}.hero-tag{font-size:10px;padding:7px 10px}.hero-tag.one{top:5px;right:0}.hero-tag.two{bottom:0;left:0}.section{padding:25px 0}.section-head h2{font-size:21px}.sub{font-size:11px}.categories{grid-template-columns:repeat(3,1fr);gap:9px}.cat-card{min-height:132px;padding:12px 5px;border-radius:15px}.cat-icon{width:57px;height:57px;border-radius:18px;font-size:29px}.cat-card strong{font-size:13px}.cat-card small{font-size:10px}.market-note{padding:13px;align-items:flex-start}.market-note p{font-size:11px}.feature-grid{grid-template-columns:1fr;gap:9px}.feature{padding:14px}.merchant-banner{display:block;padding:23px 20px}.merchant-banner h2{font-size:21px}.merchant-banner p{font-size:12px;margin-bottom:15px}.merchant-banner button{width:100%}.footer-grid{grid-template-columns:1fr 1fr;gap:22px}.footer-grid>div:first-child{grid-column:1/3}.footer-grid>div:last-child{grid-column:auto}.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:66px;background:#fff;border-top:1px solid var(--line);z-index:40;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}.bottom-nav button{border:0;background:none;color:#7c8981;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:10px;min-width:58px}.bottom-nav button b{font-size:20px;line-height:1.2}.bottom-nav button.active{color:var(--green)}.help-fab{bottom:82px;right:13px}.help-fab-btn{width:49px;height:49px}.help-hint{display:none}.overlay{align-items:flex-end;padding:0}.modal{border-radius:20px 20px 0 0;max-height:88vh;padding:19px;width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="#" aria-label="HaatNova হোম"><img src="logo.png" alt="HaatNova"></a>
+    <button class="location" id="locationBtn" type="button"><small>আপনার ডেলিভারি লোকেশন</small><strong id="locationText">📍 লোকেশন দিন ⌄</strong></button>
+    <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="ক্যাটাগরি বা প্রয়োজন খুঁজুন..." autocomplete="off"></label>
+    <div class="nav-actions"><button class="navbtn login" id="loginBtn" type="button">লগইন</button><button class="navbtn cartbtn" id="cartBtn" type="button">🛒 কার্ট <b class="count" id="cartCount">0</b></button></div>
+  </div>
+</header>
+<main>
+<section class="hero wrap">
+ <div class="hero-card">
+  <div class="hero-copy"><span class="eyebrow">আপনার শহরের ডিজিটাল মার্কেটপ্লেস</span><h1>আপনার প্রয়োজন,<br>এক জায়গাতেই।</h1><p>খাবার, গ্রোসারি, ফ্যাশন, ইলেকট্রনিক্স এবং দৈনন্দিন কেনাকাটার জন্য HaatNova তৈরি করছে সহজ ও নির্ভরযোগ্য অনলাইন হাট।</p><button class="primary" type="button" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">ক্যাটাগরি ঘুরে দেখুন <span>→</span></button></div>
+  <div class="hero-art"><div class="hero-basket">🛍️</div><span class="hero-tag one">✨ সহজ কেনাকাটা</span><span class="hero-tag two">🍔 🥬 👕 🎧</span></div>
+ </div>
+</section>
+<section class="section wrap" id="categories">
+ <div class="section-head"><div><div class="section-kicker">Explore HaatNova</div><h2>কী খুঁজছেন আজ?</h2><div class="sub">আপনার প্রয়োজন অনুযায়ী একটি ক্যাটাগরি বেছে নিন</div></div><a class="seeall" href="#categories">সব ক্যাটাগরি ↓</a></div>
+ <div class="categories" id="categoryGrid">
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Food')" style="--catbg:#fff0e8"><span class="cat-icon">🍔</span><strong>Food & Dining</strong><small>রেস্টুরেন্ট ও খাবার</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Grocery')" style="--catbg:#eaf8ed"><span class="cat-icon">🥦</span><strong>Grocery</strong><small>বাজার ও নিত্যপণ্য</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Fashion')" style="--catbg:#f5edff"><span class="cat-icon">👕</span><strong>Fashion</strong><small>পোশাক ও লাইফস্টাইল</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Electronics')" style="--catbg:#eaf3ff"><span class="cat-icon">🎧</span><strong>Electronics</strong><small>গ্যাজেট ও প্রযুক্তি</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Beauty')" style="--catbg:#fff0f5"><span class="cat-icon">🧴</span><strong>Beauty & Care</strong><small>ব্যক্তিগত যত্ন</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Home')" style="--catbg:#fff6df"><span class="cat-icon">🏠</span><strong>Home & Living</strong><small>ঘর ও প্রয়োজনীয় সামগ্রী</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Medicine')" style="--catbg:#e9f8fa"><span class="cat-icon">💊</span><strong>Health & Care</strong><small>স্বাস্থ্যসেবা সামগ্রী</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Books')" style="--catbg:#f1f0ff"><span class="cat-icon">📚</span><strong>Books & Stationery</strong><small>বই ও স্টেশনারি</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Sports')" style="--catbg:#edf7e8"><span class="cat-icon">⚽</span><strong>Sports</strong><small>খেলাধুলার সামগ্রী</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Gifts')" style="--catbg:#fff0e8"><span class="cat-icon">🎁</span><strong>Gifts & More</strong><small>উপহার ও অন্যান্য</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('Services')" style="--catbg:#edf2ff"><span class="cat-icon">🧰</span><strong>Local Services</strong><small>স্থানীয় সেবা</small></button>
+  <button class="cat-card" type="button" onclick="openCategoryDashboard('All')" style="--catbg:#eaf7ef"><span class="cat-icon">🧺</span><strong>Explore All</strong><small>সব বিভাগ দেখুন</small></button>
+ </div>
+ <div class="market-note"><div class="note-icon">🏪</div><div><b>HaatNova মার্কেটপ্লেস প্রস্তুত হচ্ছে</b><p>এখনো কোনো মার্চেন্ট যুক্ত হননি। তাই যাচাই না করা দোকান, রেস্টুরেন্ট বা পণ্য দেখানো হচ্ছে না। নতুন মার্চেন্ট যুক্ত হলে সংশ্লিষ্ট ক্যাটাগরিতে তাদের তথ্য দেখা যাবে।</p></div></div>
+</section>
+<section class="section wrap">
+ <div class="section-head"><div><div class="section-kicker">Why HaatNova</div><h2>একটি প্ল্যাটফর্ম, অনেক সুবিধা</h2><div class="sub">ক্রেতা ও স্থানীয় ব্যবসার জন্য সহজ ডিজিটাল অভিজ্ঞতা</div></div></div>
+ <div class="feature-grid">
+  <article class="feature"><span class="feature-ico">🔎</span><div><b>সহজে খুঁজে নিন</b><p>ক্যাটাগরি অনুযায়ী প্রয়োজনীয় পণ্য ও সেবা খুঁজে পাওয়ার সুবিধা।</p></div></article>
+  <article class="feature"><span class="feature-ico">📍</span><div><b>লোকেশনভিত্তিক অভিজ্ঞতা</b><p>আপনার ডেলিভারি এলাকার সঙ্গে মিলিয়ে মার্কেটপ্লেস সাজানোর পরিকল্পনা।</p></div></article>
+  <article class="feature"><span class="feature-ico">🔐</span><div><b>স্বচ্ছ অর্ডার ব্যবস্থা</b><p>অর্ডার, পেমেন্ট ও ডেলিভারির তথ্য এক জায়গায় রাখার লক্ষ্য।</p></div></article>
+ </div>
+</section>
+<section class="section wrap join-section" aria-label="HaatNova-তে যুক্ত হোন">
+ <div class="join-heading"><strong>HaatNova-তে যুক্ত হতে চান?</strong><span>আবেদন করুন — যাচাই শেষে Admin আপনার সঙ্গে যোগাযোগ করবে।</span></div>
+ <div class="join-options">
+  <button type="button" onclick="hnOpenApplication('merchant')"><span>🏪</span><b>মার্চেন্ট হিসেবে যুক্ত হন</b><small>দোকান বা ব্যবসার জন্য</small></button>
+  <button type="button" onclick="hnOpenApplication('rider')"><span>🛵</span><b>ডেলিভারি বয় / রাইডার হিসেবে যুক্ত হন</b><small>ডেলিভারি টিমে যোগ দিতে</small></button>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><div class="footer-grid" style="grid-template-columns:1.5fr 1fr 1fr">
+ <div><a class="brand footer-brand" href="#"><img src="logo.png" alt="HaatNova"></a><p>HaatNova — আপনার এলাকার ব্যবসা, কেনাকাটা ও প্রয়োজনীয় সেবাকে এক ডিজিটাল প্ল্যাটফর্মে যুক্ত করার উদ্যোগ।</p></div>
+ <div><h4>HaatNova</h4><a href="#categories">সব ক্যাটাগরি</a><a href="#" onclick="openCategoryDashboard('All');return false">মার্কেটপ্লেস</a></div>
+ <div><h4>সাহায্য ও সাপোর্ট</h4><a href="#" id="trackBtn">অর্ডার ট্র্যাক করুন</a><a href="#" id="helpLink">হেল্পলাইন</a><a href="#" onclick="openHelp();return false">যোগাযোগ</a><a href="#">শর্তাবলি ও গোপনীয়তা</a></div>
+
+ </div><div class="copyright">© 2027 HaatNova. সর্বস্বত্ব সংরক্ষিত।</div></div></footer>
+<nav class="bottom-nav"><button class="active" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>⌂</b>হোম</button><button type="button" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})"><b>▦</b>ক্যাটাগরি</button><button id="bottomCart" type="button"><b>🛒</b>কার্ট</button><button id="bottomAccount" type="button"><b>♙</b>অ্যাকাউন্ট</button></nav>
+<div class="overlay" id="modalOverlay"><div class="modal"><div class="modal-head"><h3 id="modalTitle">HaatNova</h3><button class="close" id="closeModal" type="button">×</button></div><div id="modalContent"></div></div></div>
+<div class="help-fab" id="helpFab"><span class="help-hint" id="helpHint">Need Help?</span><button id="helpFloatBtn" class="help-fab-btn" type="button" aria-label="হেল্পলাইন">💬</button></div>
+<script>
+const HN_CATEGORY_INFO={
+ Food:{name:"Food & Dining",icon:"🍔",desc:"রেস্টুরেন্ট, ফাস্টফুড, বেকারি ও খাবারের বিভাগ।"},
+ Grocery:{name:"Grocery",icon:"🥦",desc:"নিত্যপ্রয়োজনীয় বাজার, ফল, সবজি ও গ্রোসারি।"},
+ Fashion:{name:"Fashion",icon:"👕",desc:"পোশাক, জুতা ও লাইফস্টাইল পণ্য।"},
+ Electronics:{name:"Electronics",icon:"🎧",desc:"ইলেকট্রনিক্স, গ্যাজেট ও এক্সেসরিজ।"},
+ Beauty:{name:"Beauty & Care",icon:"🧴",desc:"ব্যক্তিগত যত্ন ও বিউটি পণ্য।"},
+ Home:{name:"Home & Living",icon:"🏠",desc:"ঘর সাজানো ও দৈনন্দিন গৃহস্থালি সামগ্রী।"},
+ Medicine:{name:"Health & Care",icon:"💊",desc:"স্বাস্থ্যসেবা-সম্পর্কিত অনুমোদিত সামগ্রী।"},
+ Books:{name:"Books & Stationery",icon:"📚",desc:"বই, খাতা, কলম ও শিক্ষাসামগ্রী।"},
+ Sports:{name:"Sports",icon:"⚽",desc:"খেলাধুলা ও ফিটনেসের সামগ্রী।"},
+ Gifts:{name:"Gifts & More",icon:"🎁",desc:"উপহার ও অন্যান্য পণ্যের বিভাগ।"},
+ Services:{name:"Local Services",icon:"🧰",desc:"এলাকাভিত্তিক প্রয়োজনীয় সেবার বিভাগ।"},
+ All:{name:"Explore All",icon:"🧺",desc:"HaatNova-র সব বিভাগ এক জায়গায়।"}
+};
+function openCategoryDashboard(key){
+ const info=HN_CATEGORY_INFO[key]||HN_CATEGORY_INFO.All;
+ const title=document.getElementById("modalTitle");
+ const content=document.getElementById("modalContent");
+ const overlay=document.getElementById("modalOverlay");
+ if(!title||!content||!overlay)return;
+ title.textContent=info.name+" Dashboard";
+ content.innerHTML=`<div class="category-dashboard"><div class="dashboard-icon">${info.icon}</div><h2>${info.name}</h2><p>${info.desc}</p><div class="empty-state"><div class="big">🏪</div><b>এখনো কোনো মার্চেন্ট যুক্ত হননি</b><small>এই ক্যাটাগরিতে বর্তমানে কোনো নিবন্ধিত দোকান বা পণ্য নেই। মার্চেন্ট যুক্ত হলে এখানে তাদের দোকান, পণ্য ও প্রয়োজনীয় তথ্য দেখানো হবে।</small></div><div class="dashboard-actions"><button class="dashboard-primary" onclick="hnOpenApplication('merchant')">মার্চেন্ট আবেদন</button><button class="dashboard-secondary" onclick="closeModal()">ফিরে যান</button></div></div>`;
+ overlay.classList.add("show");
+}
+window.openCategoryDashboard=openCategoryDashboard;
+
+function hnOpenApplication(type){
+ const isRider=type==='rider';
+ const title=isRider?'রাইডার রেজিস্ট্রেশন':'মার্চেন্ট রেজিস্ট্রেশন';
+ const personal=`
+  <h4>ব্যক্তিগত তথ্য</h4>
+  <input name="fullName" placeholder="পূর্ণ নাম" required maxlength="100">
+  <label>জন্মতারিখ <input name="dob" type="date" required></label>
+  <input name="age" type="number" min="18" max="100" placeholder="বয়স (১৮ বছর বা বেশি)" required>
+  <textarea name="address" rows="2" placeholder="বর্তমান সম্পূর্ণ ঠিকানা" required maxlength="250"></textarea>
+  <input name="phone" type="tel" placeholder="যোগাযোগ নম্বর" required maxlength="20">
+  <input name="email" type="email" placeholder="ইমেইল ঠিকানা" required maxlength="150">
+  <label>নিজের ছবি <input name="profilePhoto" type="file" accept="image/*" required></label>
+  <input name="nidNumber" placeholder="NID নম্বর" required maxlength="30">
+  <label>NID-এর ছবি (সামনের দিক) <input name="nidPhoto" type="file" accept="image/*" required></label>
+  <input name="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" minlength="8" required autocomplete="new-password">
+  <input name="confirmPassword" type="password" placeholder="পাসওয়ার্ড নিশ্চিত করুন" minlength="8" required autocomplete="new-password">`;
+ const roleFields=isRider?`
+  <h4>রাইডার সংক্রান্ত তথ্য</h4>
+  <input name="workArea" placeholder="যে এলাকায় ডেলিভারি করতে চান" required maxlength="180">
+  <select name="vehicle" required><option value="">যানবাহন নির্বাচন করুন</option><option value="cycle">সাইকেল</option><option value="motorcycle">মোটরসাইকেল</option><option value="other">অন্যান্য</option></select>
+  <label>যানবাহন/কাজের সহায়ক ছবি (ঐচ্ছিক) <input name="vehiclePhoto" type="file" accept="image/*"></label>`:`
+  <h4>দোকান বা ব্যবসার তথ্য</h4>
+  <input name="shopName" placeholder="দোকান / প্রতিষ্ঠানের নাম" required maxlength="120">
+  <select name="category" required><option value="">ব্যবসার ক্যাটাগরি নির্বাচন করুন</option><option>Food & Dining</option><option>Grocery</option><option>Fashion</option><option>Electronics</option><option>Beauty & Care</option><option>Home & Living</option><option>Health & Care</option><option>Books & Stationery</option><option>Sports</option><option>Other</option></select>
+  <textarea name="shopAddress" rows="2" placeholder="দোকানের সম্পূর্ণ ঠিকানা" required maxlength="250"></textarea>
+  <input name="shopPhone" type="tel" placeholder="দোকানের যোগাযোগ নম্বর (ঐচ্ছিক)" maxlength="20">
+  <label>দোকানের ছবি <input name="shopPhoto" type="file" accept="image/*" required></label>
+  <input name="tradeLicense" placeholder="ট্রেড লাইসেন্স নম্বর (থাকলে)" maxlength="60">
+  <textarea name="products" rows="2" placeholder="কী কী পণ্য বা সেবা বিক্রি করবেন?" required maxlength="500"></textarea>
+  <div class="form-two"><label>খোলার সময়<input name="openingTime" type="time"></label><label>বন্ধের সময়<input name="closingTime" type="time"></label></div>`;
+ const overlay=document.getElementById('modalOverlay');
+ document.getElementById('modalTitle').textContent=title;
+ document.getElementById('modalContent').innerHTML=`<form class="application-form" id="hnApplicationForm" enctype="multipart/form-data">
+  <p>সঠিক তথ্য দিন। আবেদন Admin-এর কাছে যাচাইয়ের জন্য যাবে। অনুমোদনের আগে HaatNova-তে মার্চেন্ট/রাইডার হিসেবে কাজ শুরু করা যাবে না।</p>
+  ${personal}${roleFields}
+  <label class="terms-check"><input name="terms" type="checkbox" required> আমি দেওয়া তথ্য সঠিক বলে নিশ্চিত করছি এবং HaatNova-এর শর্তাবলি ও গোপনীয়তায় সম্মত।</label>
+  <button type="submit">রেজিস্ট্রেশন আবেদন সাবমিট করুন</button><div class="application-status" id="hnApplicationStatus" role="status"></div>
+ </form>`;
+ overlay.classList.add('show');
+ document.getElementById('hnApplicationForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const form=e.currentTarget,btn=form.querySelector('button[type="submit"]'),status=document.getElementById('hnApplicationStatus');
+  const fd=new FormData(form),password=String(fd.get('password')||''),confirm=String(fd.get('confirmPassword')||'');
+  if(password!==confirm){status.textContent='দুটি পাসওয়ার্ড মিলছে না।';return;}
+  if(Number(fd.get('age'))<18){status.textContent='রাইডার/মার্চেন্ট আবেদনকারীর বয়স কমপক্ষে ১৮ বছর হতে হবে।';return;}
+  const email=String(fd.get('email')||'').trim().toLowerCase();
+  const fileFields=isRider?['profilePhoto','nidPhoto','vehiclePhoto']:['profilePhoto','nidPhoto','shopPhoto'];
+  for(const key of fileFields){const f=fd.get(key);if(f&&f.size>5*1024*1024){status.textContent='প্রতিটি ছবি সর্বোচ্চ ৫ MB হতে পারবে।';return;}}
+  btn.disabled=true;btn.textContent='আবেদন জমা হচ্ছে...';status.textContent='';
+  let createdUser=null;
+  try{
+   if(!window.auth||!window.db||!window.firebase)throw new Error('Firebase Auth/Firestore সংযোগ পাওয়া যায়নি।');
+   if(!firebase.storage)throw new Error('Firebase Storage SDK যুক্ত নেই।');
+   const cred=await window.auth.createUserWithEmailAndPassword(email,password);createdUser=cred.user;
+   const uid=createdUser.uid,storage=firebase.storage(),uploaded={};
+   for(const key of fileFields){
+    const file=fd.get(key);
+    if(file&&file.size){const safeName=String(file.name).replace(/[^a-zA-Z0-9._-]/g,'_');const ref=storage.ref(`applications/${isRider?'riders':'merchants'}/${uid}/${key}_${Date.now()}_${safeName}`);await ref.put(file);uploaded[key]=await ref.getDownloadURL();}
+   }
+   const data={uid,applicationType:isRider?'rider':'merchant',status:'pending',fullName:fd.get('fullName'),dob:fd.get('dob'),age:Number(fd.get('age')),address:fd.get('address'),phone:fd.get('phone'),email, nidNumber:fd.get('nidNumber'),documents:uploaded,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+   if(isRider){data.workArea=fd.get('workArea');data.vehicle=fd.get('vehicle');}
+   else{data.shopName=fd.get('shopName');data.category=fd.get('category');data.shopAddress=fd.get('shopAddress');data.shopPhone=fd.get('shopPhone');data.tradeLicense=fd.get('tradeLicense');data.products=fd.get('products');data.openingTime=fd.get('openingTime');data.closingTime=fd.get('closingTime');}
+   await window.db.collection(isRider?'riders':'merchants').doc(uid).set(data);
+   form.innerHTML='<div style="text-align:center;padding:18px 4px"><div style="font-size:36px">✅</div><b>রেজিস্ট্রেশন আবেদন জমা হয়েছে</b><p>আপনার অ্যাকাউন্ট তৈরি হয়েছে, তবে Admin অনুমোদন না দেওয়া পর্যন্ত মার্চেন্ট/রাইডার ড্যাশবোর্ড ব্যবহার করা যাবে না। আবেদন যাচাই শেষে জানানো হবে।</p><button type="button" onclick="closeModal()">ঠিক আছে</button></div>';
+  }catch(err){
+   console.error('[HaatNova registration]',err);
+   if(createdUser){try{await createdUser.delete();}catch(cleanupErr){console.error(cleanupErr);}}
+   btn.disabled=false;btn.textContent='রেজিস্ট্রেশন আবেদন সাবমিট করুন';
+   status.textContent=err&&err.code==='auth/email-already-in-use'?'এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। অন্য ইমেইল ব্যবহার করুন।':err&&err.code==='permission-denied'?'আবেদন জমা দেওয়ার অনুমতি নেই। Firestore/Storage Rules ঠিক করতে হবে।':'আবেদন জমা হয়নি। Firebase Auth, Firestore ও Storage সেটআপ পরীক্ষা করুন।';
+  }
+ });
+}
+window.hnOpenApplication=hnOpenApplication;
+</script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
+<script src="firebase-config.js"></script>
+<script src="cart.js"></script>
+<script src="location.js"></script>
+<script src="orders.js"></script>
+<script src="notifications.js"></script>
+<script src="tracking.js"></script>
+<script src="merchant.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

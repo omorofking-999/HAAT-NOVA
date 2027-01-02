@@ -1,0 +1,222 @@
+/* ==========================================
+   HaatNova - All Panels Styles
+   File: panels.css
+========================================== */
+
+:root {
+  --p-green: #087f5b;
+  --p-green2: #0ca678;
+  --p-ink: #17211d;
+  --p-muted: #718078;
+  --p-line: #e8eeeb;
+  --p-soft: #f5faf7;
+  --p-red: #b91c1c;
+  --p-amber: #b45309;
+}
+
+* { box-sizing: border-box; }
+
+.panel-body {
+  margin: 0;
+  background: #f5faf7;
+  color: var(--p-ink);
+  font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+  min-height: 100vh;
+}
+
+.panel-header {
+  background: #fff;
+  border-bottom: 1px solid var(--p-line);
+  padding: 14px 0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.panel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: min(1160px, calc(100% - 28px));
+  margin: auto;
+}
+
+.panel-nav h1 {
+  font-size: 17px;
+  margin: 0;
+  color: var(--p-green);
+}
+
+.panel-back {
+  text-decoration: none;
+  color: var(--p-green);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 7px 12px;
+  border: 1px solid #d5e8de;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.panel-main {
+  width: min(1160px, calc(100% - 28px));
+  margin: auto;
+  padding: 22px 0 70px;
+}
+
+.panel-card {
+  background: #fff;
+  border: 1px solid var(--p-line);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 30px rgba(18, 56, 39, .05);
+}
+
+.panel-card h2 { margin: 0 0 6px; font-size: 19px; }
+.panel-card h3 { margin: 0 0 8px; font-size: 16px; }
+
+.panel-sub {
+  color: var(--p-muted);
+  font-size: 13px;
+  margin: 0 0 16px;
+  line-height: 1.7;
+}
+
+.panel-note {
+  background: var(--p-soft);
+  border: 1px dashed #b7dccb;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 13px;
+  color: #456357;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.panel-form {
+  display: grid;
+  gap: 10px;
+  max-width: 440px;
+}
+
+.panel-input, .panel-select, .panel-textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #dce7e1;
+  border-radius: 11px;
+  font-size: 14px;
+  outline: none;
+  background: #fbfdfc;
+  font-family: inherit;
+}
+
+.panel-input:focus, .panel-select:focus, .panel-textarea:focus {
+  border-color: var(--p-green2);
+  box-shadow: 0 0 0 3px rgba(12, 166, 120, .15);
+}
+
+.panel-textarea { min-height: 80px; resize: vertical; }
+
+.panel-btn {
+  border: 0;
+  background: var(--p-green);
+  color: #fff;
+  padding: 11px 16px;
+  border-radius: 11px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.panel-btn:hover { background: #0a6b4d; }
+.panel-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.panel-btn.secondary { background: #eaf7f0; color: var(--p-green); }
+.panel-btn.danger { background: #fee2e2; color: var(--p-red); }
+.panel-btn.small { padding: 7px 10px; font-size: 11px; }
+
+.panel-msg { font-size: 13px; color: var(--p-amber); min-height: 18px; }
+
+.panel-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #eaf7f0;
+  color: var(--p-green);
+}
+
+.panel-status.warn { background: #fff7ec; color: var(--p-amber); }
+.panel-status.bad { background: #fee2e2; color: var(--p-red); }
+
+.panel-list { display: grid; gap: 10px; }
+
+.panel-item {
+  border: 1px solid var(--p-line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.panel-item small { display: block; color: var(--p-muted); font-size: 11px; margin-top: 3px; }
+
+.panel-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.panel-tabs {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  margin-bottom: 14px;
+  padding-bottom: 4px;
+}
+
+.panel-tab {
+  border: 1px solid var(--p-line);
+  background: #fff;
+  padding: 8px 14px;
+  border-radius: 22px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  color: #526158;
+}
+
+.panel-tab.active {
+  background: var(--p-green);
+  color: #fff;
+  border-color: var(--p-green);
+}
+
+.shop-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .panel-card { padding: 15px; border-radius: 14px; }
+  .panel-nav h1 { font-size: 14px; }
+  .panel-item { flex-direction: column; align-items: flex-start; }
+}

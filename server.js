@@ -30,7 +30,11 @@ const server = http.createServer((req, res) => {
     );
 
     if (requestedPath === "/") {
-        requestedPath = "/index.html";
+        const indexFile = path.join(ROOT, "index.html");
+        const hnIndexFile = path.join(ROOT, "hnindex.html");
+        requestedPath = fs.existsSync(indexFile)
+            ? "/index.html"
+            : "/hnindex.html";
     }
 
     let filePath = path.join(ROOT, requestedPath);
@@ -40,16 +44,31 @@ const server = http.createServer((req, res) => {
         return res.end("Forbidden");
     }
 
-    // Existing uploaded homepage filename fallback
+    // If /index.html requested but missing, fall back to hnindex.html
     if (
         requestedPath === "/index.html" &&
         !fs.existsSync(filePath)
     ) {
-        filePath = path.join(ROOT, "hnindex.html");
+        const hnIndexFile = path.join(ROOT, "hnindex.html");
+        if (fs.existsSync(hnIndexFile)) {
+            filePath = hnIndexFile;
+        }
     }
 
     fs.readFile(filePath, (error, data) => {
         if (error) {
+            // SPA fallback for unknown routes (avoid 404 on non-file paths)
+            const hasExtension = path.extname(requestedPath) !== "";
+            if (!hasExtension) {
+                const fallback = path.join(ROOT, "hnindex.html");
+                if (fs.existsSync(fallback)) {
+                    res.writeHead(200, {
+                        "Content-Type": "text/html; charset=utf-8"
+                    });
+                    return res.end(fs.readFileSync(fallback));
+                }
+            }
+
             res.writeHead(404, {
                 "Content-Type": "text/plain; charset=utf-8"
             });

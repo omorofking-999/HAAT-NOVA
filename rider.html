@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HaatNova — রাইডার প্যানেল</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="panels.css">
 
@@ -19,9 +20,12 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;col
 .panel-item{border:1px solid var(--hn-line)!important;border-radius:15px!important;padding:15px!important;margin:10px 0;background:#fff;gap:12px}
 .panel-item small{display:block;color:var(--hn-muted);line-height:1.7;margin-top:4px}
 .panel-status{display:inline-block;padding:3px 9px;border-radius:30px;background:#e6f6ed;color:#087f5b;font-size:11px;font-weight:700}
-.shop-toggle{background:#eaf7ef;border-radius:12px;padding:9px 12px;font-weight:700;color:#087f5b}
+.panel-status.warn{background:#fff4df;color:#99620b}
+.panel-status.danger{background:#fff0ed;color:#b93828}
+.shop-toggle{background:#eaf7ef;border-radius:12px;padding:9px 12px;font-weight:700;color:#087f5b;display:inline-flex;align-items:center;gap:7px}
 .hn-rider-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .hn-rider-badge{background:#eaf7ef;color:#087f5b;padding:6px 11px;border-radius:30px;font-size:12px;font-weight:700}
+.hn-order-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 @media(max-width:600px){.panel-main{padding:16px 12px 45px!important}.panel-row{flex-wrap:wrap}.panel-item{align-items:flex-start!important;flex-direction:column}}
 </style>
 
@@ -119,7 +123,7 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;col
           return;
         }
         bootRider();
-      } catch (e) { msg("rMsg", e.message); }
+      } catch (e) { msg("rMsg", e.message || "লগইন ব্যর্থ"); }
     });
 
     $id("rRegisterBtn").addEventListener("click", async () => {
@@ -157,7 +161,7 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;col
 
         toast("রাইডার রেজিস্ট্রেশন সফল");
         bootRider();
-      } catch (e) { msg("rMsg", e.message); }
+      } catch (e) { msg("rMsg", e.message || "রেজিস্ট্রেশন ব্যর্থ"); }
     });
   }
 
@@ -167,16 +171,24 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;col
     const user = await requireAuth("rider");
     if (!user || user.__wrongRole) return loginUI();
 
+    let riderDoc = null;
+    try {
+      const snap = await window.db.collection("riders").doc(user.uid).get();
+      if (snap.exists) riderDoc = snap.data();
+    } catch (e) { /* ignore */ }
+
+    const isOnline = !!(riderDoc && riderDoc.online);
+
     root.innerHTML = `
       <section class="panel-card">
-        <div class="panel-row" style="justify-content:space-between">
+        <div class="hn-rider-head">
           <div>
             <h2>🛵 রাইডার ড্যাশবোর্ড</h2>
             <p class="panel-sub" style="margin:0">লগইন: ${user.email || user.uid}</p>
           </div>
           <div class="panel-row">
             <label class="shop-toggle">
-              <input type="checkbox" id="onlineToggle">
+              <input type="checkbox" id="onlineToggle" ${isOnline ? "checked" : ""}>
               অনলাইন
             </label>
             <button id="rLogout" class="panel-btn secondary small">লগআউট</button>
@@ -190,6 +202,8 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;col
       </section>
     `;
 
+    if (isOnline) startLocationSharing(user.uid);
+
     $id("rLogout").addEventListener("click", async () => {
       stopWatching();
       await window.auth.signOut();
@@ -198,15 +212,25 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;col
 
     $id("onlineToggle").addEventListener("change", async (e) => {
       const online = e.target.checked;
-      await window.db.collection("riders").doc(user.uid).set(
-        { online, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
-        { merge: true }
-      );
-
-      if (online) startLocationSharing(user.uid);
-      else stopWatching();
-
-      toast(online ? "অনলাইন হয়েছেন — লোকেশন শেয়ার হচ্ছে" : "অফলাইন হয়েছেন");
+      try {
+        await window.db.collection("riders").doc(user.uid).set(
+          {
+            name: riderDoc?.name || user.displayName || "",
+            phone: riderDoc?.phone || "",
+            vehicle: riderDoc?.vehicle || "bike",
+            email: user.email || "",
+            status: riderDoc?.status || "active",
+            online,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          },
+          { merge: true }
+        );
+        if (online) startLocationSharing(user.uid);
+        else stopWatching();
+        toast(online ? "অনলাইন হয়েছেন — লোকেশন শেয়ার হচ্ছে" : "অফলাইন হয়েছেন");
+      } catch (err) {
+        toast("অনলাইন স্ট্যাটাস আপডেট ব্যর্থ: " + (err.message || ""));
+      }
     });
 
     loadRiderOrders(user.uid);
@@ -237,51 +261,61 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;col
     const wrap = $id("riderOrders");
     if (!wrap) return;
 
-    const snap = await window.db.collection("orders")
-      .where("riderId", "==", riderId)
-      .get();
+    wrap.innerHTML = `<p class="panel-note">লোড হচ্ছে...</p>`;
 
-    if (snap.empty) {
-      wrap.innerHTML = `<p class="panel-note">আপনার কোনো অ্যাসাইনড অর্ডার নেই।</p>`;
-      return;
+    try {
+      const snap = await window.db.collection("orders")
+        .where("riderId", "==", riderId)
+        .get();
+
+      if (snap.empty) {
+        wrap.innerHTML = `<p class="panel-note">আপনার কোনো অ্যাসাইনড অর্ডার নেই।</p>`;
+        return;
+      }
+
+      let html = "";
+      snap.forEach(doc => {
+        const o = doc.data();
+        const status = o.orderStatus || "pending";
+
+        const actions = [];
+        if (status === "confirmed" || status === "preparing" || status === "ready_for_pickup") {
+          actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','picked_up')">পিকআপ সম্পন্ন</button>`);
+        }
+        if (status === "picked_up") {
+          actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','on_the_way')">পথে আছি</button>`);
+        }
+        if (status === "on_the_way") {
+          actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','delivered')">ডেলিভারি সম্পন্ন</button>`);
+        }
+
+        html += `
+          <div class="panel-item">
+            <div>
+              <strong>${o.orderNumber || doc.id}</strong>
+              <small>${o.customerName || "-"} · ৳${o.total || 0} · <span class="panel-status ${status === "pending" ? "warn" : (status === "cancelled" || status === "rejected") ? "danger" : ""}">${status}</span></small>
+              <small>ঠিকানা: ${o.address?.fullAddress || o.deliveryAddress || "-"}</small>
+            </div>
+            <div class="panel-row hn-order-actions">${actions.join(" ")}</div>
+          </div>`;
+      });
+
+      wrap.innerHTML = html;
+    } catch (e) {
+      wrap.innerHTML = `<p class="panel-msg">অর্ডার লোড ব্যর্থ: ${e.message || ""}</p>`;
     }
-
-    let html = "";
-    snap.forEach(doc => {
-      const o = doc.data();
-      const status = o.orderStatus || "pending";
-
-      const actions = [];
-      if (status === "confirmed" || status === "preparing" || status === "ready_for_pickup") {
-        actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','picked_up')">পিকআপ সম্পন্ন</button>`);
-      }
-      if (status === "picked_up") {
-        actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','on_the_way')">পথে আছি</button>`);
-      }
-      if (status === "on_the_way") {
-        actions.push(`<button class="panel-btn small" onclick="riderSetStatus('${doc.id}','delivered')">ডেলিভারি সম্পন্ন</button>`);
-      }
-
-      html += `
-        <div class="panel-item">
-          <div>
-            <strong>${o.orderNumber || doc.id}</strong>
-            <small>${o.customerName || "-"} · ৳${o.total} · <span class="panel-status">${status}</span></small>
-            <small>ঠিকানা: ${o.address?.fullAddress || "-"}</small>
-          </div>
-          <div class="panel-row">${actions.join(" ")}</div>
-        </div>`;
-    });
-
-    wrap.innerHTML = html;
   }
 
   window.riderSetStatus = async (orderId, status) => {
-    await window.db.collection("orders").doc(orderId).update({
-      orderStatus: status,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    toast("স্ট্যাটাস: " + status);
+    try {
+      await window.db.collection("orders").doc(orderId).update({
+        orderStatus: status,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast("স্ট্যাটাস: " + status);
+    } catch (e) {
+      toast("স্ট্যাটাস আপডেট ব্যর্থ: " + (e.message || ""));
+    }
     const user = window.auth.currentUser;
     if (user) loadRiderOrders(user.uid);
   };
@@ -289,7 +323,10 @@ body.panel-body{background:linear-gradient(180deg,#f3faf6,#f8faf8)!important;col
   window.auth?.onAuthStateChanged(async user => {
     if (!user) return loginUI();
     const res = await requireAuth("rider");
-    if (res && res.__wrongRole) return loginUI();
+    if (res && res.__wrongRole) {
+      await window.auth.signOut();
+      return loginUI();
+    }
     bootRider();
   });
 })();

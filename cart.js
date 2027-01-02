@@ -1,6 +1,6 @@
 /* =====================================
    HAATNOVA - SHOPPING CART SYSTEM
-   Connected with app.js
+   Connected with app.js & merchant.js
 ===================================== */
 
 (function () {
@@ -32,7 +32,7 @@
     // Total quantity
     function getCartCount() {
         return getCart().reduce(
-            (total, item) => total + Number(item.qty || 0),
+            (total, item) => total + Number(item.qty || item.quantity || 0),
             0
         );
     }
@@ -42,12 +42,12 @@
         return getCart().reduce(
             (total, item) =>
                 total + Number(item.price || 0) *
-                Number(item.qty || 0),
+                Number(item.qty || item.quantity || 0),
             0
         );
     }
 
-    // Update cart counter
+    // Update cart counter & totals
     function updateCartDisplay() {
         const count = getCartCount();
         const total = getCartTotal();
@@ -75,15 +75,16 @@
 
         const items = getCart();
         const existing = items.find(
-            item => item.id === product.id
+            item => String(item.id) === String(product.id)
         );
 
         if (existing) {
-            existing.qty += quantity;
+            existing.qty = Number(existing.qty || existing.quantity || 0) + Number(quantity);
+            delete existing.quantity; // normalize to qty
         } else {
             items.push({
                 ...product,
-                qty: quantity
+                qty: Number(quantity)
             });
         }
 
@@ -94,7 +95,7 @@
     // Remove product
     function removeProduct(productId) {
         const items = getCart().filter(
-            item => item.id !== productId
+            item => String(item.id) !== String(productId)
         );
 
         saveCartData(items);
@@ -104,15 +105,16 @@
     function changeQuantity(productId, quantity) {
         const items = getCart();
         const item = items.find(
-            product => product.id === productId
+            product => String(product.id) === String(productId)
         );
 
         if (!item) return;
 
         item.qty = Number(quantity);
+        delete item.quantity;
 
         saveCartData(
-            items.filter(product => product.qty > 0)
+            items.filter(product => Number(product.qty) > 0)
         );
     }
 
@@ -135,6 +137,7 @@
     window.HaatNovaCart = {
         getCart,
         addProduct,
+        addToCart: addProduct, // merchant.js compatibility
         removeProduct,
         changeQuantity,
         getCartCount,

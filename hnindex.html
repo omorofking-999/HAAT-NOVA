@@ -35,7 +35,7 @@
     <button class="cat" data-cat="More"><span class="ico">🧴</span><strong>আরও</strong><small>অন্যান্য</small></button>
   </div>
 </section>
-<section class="section wrap">
+<section class="section wrap" id="shops">
   <div class="section-head"><div><h2>কাছাকাছি জনপ্রিয় দোকান</h2><div class="sub">আপনার এলাকার পছন্দের দোকান ও রেস্টুরেন্ট</div></div><a class="seeall" href="#shops">সব দেখুন →</a></div>
   <div class="quick-strip" id="filters"><button class="chip active" data-filter="সব">সব দোকান</button><button class="chip" data-filter="Food">রেস্টুরেন্ট</button><button class="chip" data-filter="Grocery">গ্রোসারি</button><button class="chip" data-filter="Fashion">ফ্যাশন</button><button class="chip" data-filter="Electronics">ইলেকট্রনিক্স</button></div>
   <div class="shop-grid" id="shopGrid" style="margin-top:15px"></div>
@@ -53,52 +53,59 @@
   <div class="trust-item"><span class="trust-ico">⭐</span><div><b>রেটিং ও ফিডব্যাক</b><small>আপনার অভিজ্ঞতা জানান</small></div></div>
 </section>
 </main>
-<footer><div class="wrap"><div class="footer-grid"><div><a class="brand footer-brand" href="#"><span class="brand-mark">হ</span>Haat<em>Nova</em></a><p>আপনার এলাকার দোকান, খাবার ও প্রয়োজনীয় পণ্যকে এক জায়গায় নিয়ে আসার সহজ অনলাইন হাট।</p></div><div><h4>HaatNova</h4><a href="#categories">ক্যাটাগরি</a><a href="#shops">দোকান খুঁজুন</a><a href="#" id="footerMerchant">মার্চেন্ট হোন</a></div><div><h4>সাহায্য</h4><a href="#" id="trackBtn">অর্ডার ট্র্যাক করুন</a><a href="#">যোগাযোগ</a><a href="#">শর্তাবলি ও গোপনীয়তা</a></div></div><div class="copyright">© 2026 HaatNova. সর্বস্বত্ব সংরক্ষিত।</div></div></footer>
-<nav class="bottom-nav"><button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>⌂</b>হোম</button><button onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})"><b>▦</b>ক্যাটাগরি</button><button id="bottomCart"><b>🛒</b>কার্ট</button><button id="bottomAccount"><b>♙</b>অ্যাকাউন্ট</button></nav>
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand footer-brand" href="#"><span class="brand-mark">হ</span>Haat<em>Nova</em></a>
+        <p>আপনার এলাকার দোকান, খাবার ও প্রয়োজনীয় পণ্যকে এক জায়গায় নিয়ে আসার সহজ অনলাইন হাট।</p>
+      </div>
+      <div>
+        <h4>HaatNova</h4>
+        <a href="#categories">ক্যাটাগরি</a>
+        <a href="#shops">দোকান খুঁজুন</a>
+        <a href="#" id="footerMerchant">মার্চেন্ট হোন</a>
+      </div>
+      <div>
+        <h4>সাহায্য</h4>
+        <a href="#" id="trackBtn">অর্ডার ট্র্যাক করুন</a>
+        <a href="#">যোগাযোগ</a>
+        <a href="#">শর্তাবলি ও গোপনীয়তা</a>
+      </div>
+      <div>
+        <h4>প্যানেল</h4>
+        <a href="merchant-panel.html">মার্চেন্ট প্যানেল</a>
+        <a href="rider-panel.html">রাইডার প্যানেল</a>
+        <a href="admin-panel.html">এডমিন প্যানেল</a>
+      </div>
+    </div>
+    <div class="copyright">© 2026 HaatNova. সর্বস্বত্ব সংরক্ষিত।</div>
+  </div>
+</footer>
+<nav class="bottom-nav">
+  <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>⌂</b>হোম</button>
+  <button onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})"><b>▦</b>ক্যাটাগরি</button>
+  <button id="bottomCart"><b>🛒</b>কার্ট</button>
+  <button id="bottomAccount"><b>♙</b>অ্যাকাউন্ট</button>
+</nav>
 <div class="overlay" id="modalOverlay"><div class="modal"><div class="modal-head"><h3 id="modalTitle">HaatNova</h3><button class="close" id="closeModal">×</button></div><div id="modalContent"></div></div></div>
-<script>
-const shops=[
- {id:1,name:"নওরোজ বিরিয়ানি হাউস",cat:"Food",desc:"বিরিয়ানি • বাংলা খাবার",rating:"4.8",time:"২৫–৩৫ মিনিট",fee:"ডেলিভারি ৳৩০",emoji:"🍛",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700"},
- {id:2,name:"Green Basket Grocery",cat:"Grocery",desc:"ফল • সবজি • নিত্যপণ্য",rating:"4.7",time:"২০–৩০ মিনিট",fee:"ডেলিভারি ৳২৫",emoji:"🥬",img:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=700"},
- {id:3,name:"Urban Style",cat:"Fashion",desc:"পোশাক • লাইফস্টাইল",rating:"4.6",time:"আজ/আগামীকাল",fee:"ডেলিভারি ৳৫০",emoji:"👕",img:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700"},
- {id:4,name:"Daily Fresh Bakery",cat:"Food",desc:"বেকারি • কেক • স্ন্যাকস",rating:"4.9",time:"২০–৩০ মিনিট",fee:"ডেলিভারি ৳২৫",emoji:"🥐",img:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700"},
- {id:5,name:"Nova Electronics",cat:"Electronics",desc:"গ্যাজেট • এক্সেসরিজ",rating:"4.5",time:"১–২ দিন",fee:"ডেলিভারি ৳৬০",emoji:"🎧",img:"https://images.unsplash.com/photo-1498049794561-7780e7231661?w=700"},
- {id:6,name:"সবুজ বাজার",cat:"Grocery",desc:"তাজা বাজার • ডিম • দুধ",rating:"4.7",time:"২৫–৪০ মিনিট",fee:"ডেলিভারি ৳৩০",emoji:"🥚",img:"https://images.unsplash.com/photo-1540420773420-3366772f4999?w=700"}
-];
-const products=[
- {name:"চিকেন বিরিয়ানি",shop:"নওরোজ বিরিয়ানি হাউস",price:১৮০,emoji:"🍛",cat:"Food"},
- {name:"তাজা আপেল (১ কেজি)",shop:"Green Basket Grocery",price:২২০,emoji:"🍎",cat:"Grocery"},
- {name:"ক্লাসিক টি-শার্ট",shop:"Urban Style",price:৪৫০,emoji:"👕",cat:"Fashion"},
- {name:"বাটার ক্রসোঁ",shop:"Daily Fresh Bakery",price:৯০,emoji:"🥐",cat:"Food"},
- {name:"ওয়্যারলেস ইয়ারবাড",shop:"Nova Electronics",price:১২৯০,emoji:"🎧",cat:"Electronics"},
- {name:"তাজা সবজি প্যাক",shop:"সবুজ বাজার",price:১৫০,emoji:"🥦",cat:"Grocery"},
- {name:"চকলেট কেক",shop:"Daily Fresh Bakery",price:৫৫০,emoji:"🍰",cat:"Food"},
- {name:"দুধ (১ লিটার)",shop:"সবুজ বাজার",price:৯০,emoji:"🥛",cat:"Grocery"}
-];
-let activeCat="সব",cart=[];
-const shopGrid=document.getElementById('shopGrid'),productGrid=document.getElementById('productGrid');
-function renderShops(){let q=document.getElementById('searchInput').value.trim().toLowerCase();let list=shops.filter(s=>(activeCat==="সব"||s.cat===activeCat)&&(!q||(s.name+" "+s.desc+" "+s.cat).toLowerCase().includes(q)));shopGrid.innerHTML=list.length?list.map(s=>`<article class="shop"><div class="shop-photo"><img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML+='<div style=&quot;display:grid;place-items:center;height:100%;font-size:65px&quot;>${s.emoji}</div>'"><span class="shop-badge">${s.cat}</span></div><div class="shop-body"><div class="shop-title"><div><h3>${s.name}</h3><div class="shop-meta">${s.desc}</div></div><span class="rating">★ ${s.rating}</span></div><div class="shop-foot"><span>⏱ ${s.time} · ${s.fee}</span><button class="open-shop" onclick="openShop(${s.id})">দোকান দেখুন</button></div></div></article>`).join(''):'<p class="empty">এই ক্যাটাগরিতে এখন কোনো দোকান পাওয়া যায়নি।</p>'}
-function renderProducts(){let q=document.getElementById('searchInput').value.trim().toLowerCase();let list=products.filter(p=>(activeCat==="সব"||p.cat===activeCat)&&(!q||(p.name+" "+p.shop).toLowerCase().includes(q)));productGrid.innerHTML=list.length?list.slice(0,8).map((p,i)=>`<article class="product"><div class="product-img">${p.emoji}</div><div class="product-info"><h3>${p.name}</h3><small>${p.shop}</small><div class="price-row"><span class="price">৳${p.price}</span><button class="add" aria-label="কার্টে যোগ করুন" onclick="addCart(${products.indexOf(p)})">+</button></div></div></article>`).join(''):'<p class="empty">কোনো পণ্য পাওয়া যায়নি।</p>'}
-function setCategory(cat){activeCat=cat;document.querySelectorAll('.cat').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('active',b.dataset.filter===cat));renderShops();renderProducts()}
-document.querySelectorAll('.cat').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.cat)));
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.filter)));
-document.getElementById('searchInput').addEventListener('input',()=>{renderShops();renderProducts()});
-function addCart(i){cart.push(products[i]);document.getElementById('cartCount').textContent=cart.length;toast("পণ্যটি কার্টে যোগ হয়েছে");}
-function showModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalContent').innerHTML=html;document.getElementById('modalOverlay').classList.add('show')}
-function closeModal(){document.getElementById('modalOverlay').classList.remove('show')}
-document.getElementById('closeModal').onclick=closeModal;document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target.id==='modalOverlay')closeModal()});
-function openShop(id){let s=shops.find(x=>x.id===id);let ps=products.filter(p=>p.shop===s.name);showModal(s.name,`<p>${s.desc} · ★ ${s.rating}<br>ডেলিভারি সময়: ${s.time} · ${s.fee}</p><h4>দোকানের পণ্য</h4>${ps.map(p=>`<div class="cart-line"><span>${p.emoji} ${p.name}</span><b>৳${p.price} <button class="open-shop" onclick="addCart(${products.indexOf(p)})">যোগ</button></b></div>`).join('')||'<p>এই দোকানের পণ্য শিগগিরই যোগ হবে।</p>'}<p style="font-size:11px">এটি নমুনা দোকান পেজ। বাস্তব দোকান ও পণ্য মার্চেন্ট প্যানেল সংযুক্ত হলে দেখাবে।</p>`)}
-function openCart(){let total=cart.reduce((a,p)=>a+p.price,0);showModal('আপনার কার্ট',cart.length?`${cart.map((p,i)=>`<div class="cart-line"><span>${p.emoji} ${p.name}</span><b>৳${p.price} <button class="open-shop" onclick="removeCart(${i})">বাদ</button></b></div>`).join('')}<div class="cart-line"><b>মোট</b><b>৳${total}</b></div><button class="modal-action" onclick="checkout()">অর্ডার করতে এগিয়ে যান</button><p>চেকআউট ও পেমেন্ট চালু করতে Backend সংযোগ প্রয়োজন।</p>`:'<div class="empty">🛒<br>আপনার কার্ট এখনো খালি।</div>')}
-function removeCart(i){cart.splice(i,1);document.getElementById('cartCount').textContent=cart.length;openCart()}
-function checkout(){showModal('অর্ডার করতে লগইন করুন','<p>অর্ডার নিশ্চিত করা, ঠিকানা সংরক্ষণ এবং পেমেন্টের জন্য কাস্টমার অ্যাকাউন্ট প্রয়োজন।</p><button class="modal-action" onclick="openLogin()">লগইন / অ্যাকাউন্ট তৈরি</button>')}
-function openLogin(){showModal('কাস্টমার লগইন','<p>আপনার মোবাইল নম্বর বা ইমেইল দিয়ে লগইন করুন।</p><input placeholder="মোবাইল নম্বর / ইমেইল"><input type="password" placeholder="পাসওয়ার্ড"><button class="modal-action" onclick="toast('লগইন চালু করতে Firebase Auth সংযোগ করতে হবে')">লগইন</button><p>নতুন কাস্টমার? অ্যাকাউন্ট তৈরি করুন।</p>')}
-function openMerchant(){showModal('মার্চেন্ট আবেদন','<p>আপনার দোকান HaatNova-তে যুক্ত করার জন্য তথ্য দিন।</p><input placeholder="দোকানের নাম"><input placeholder="মালিকের নাম"><input placeholder="মোবাইল নম্বর"><input placeholder="দোকানের ঠিকানা"><button class="modal-action" onclick="toast('আবেদন জমা দিতে Merchant Backend প্রয়োজন')">আবেদন জমা দিন</button>')}
-document.getElementById('cartBtn').onclick=openCart;document.getElementById('bottomCart').onclick=openCart;document.getElementById('loginBtn').onclick=openLogin;document.getElementById('bottomAccount').onclick=openLogin;document.getElementById('merchantBtn').onclick=openMerchant;document.getElementById('footerMerchant').onclick=e=>{e.preventDefault();openMerchant()};
-document.getElementById('locationBtn').onclick=()=>showModal('ডেলিভারি লোকেশন','<p>আপনার ঠিকানা দিলে কাছাকাছি দোকান ও ডেলিভারি সুবিধা দেখানো যাবে।</p><input id="areaInput" placeholder="এলাকা / ঠিকানা লিখুন"><button class="modal-action" onclick="saveLocation()">লোকেশন সেট করুন</button><p>GPS লোকেশন চালু করতে পরবর্তী ধাপে নিরাপদ HTTPS ও Location API সংযোগ করা হবে।</p>');
-function saveLocation(){let v=document.getElementById('areaInput').value.trim();if(!v){toast('আপনার এলাকা লিখুন');return}document.getElementById('locationText').textContent='📍 '+v+' ⌄';closeModal();toast('লোকেশন এই ব্রাউজারে দেখানো হলো')}
-document.getElementById('trackBtn').onclick=e=>{e.preventDefault();showModal('অর্ডার ট্র্যাকিং','<p>আপনার অর্ডার নম্বর দিয়ে অর্ডারের অবস্থা দেখুন।</p><input placeholder="অর্ডার আইডি লিখুন"><button class="modal-action" onclick="toast('রিয়েল-টাইম অর্ডার ট্র্যাকিং Backend সংযুক্ত হলে চালু হবে')">ট্র্যাক করুন</button>')};
-let toastTimer;function toast(msg){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#173d2e;color:#fff;padding:11px 17px;border-radius:12px;z-index:90;font-size:12px;box-shadow:0 8px 25px #0002;max-width:90%;text-align:center';document.body.appendChild(el)}el.textContent=msg;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300)}
-renderShops();renderProducts();
-</script>
+
+<!-- Firebase v8 compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
+
+<!-- Firebase Config -->
+<script src="firebase-config.js"></script>
+
+<!-- HaatNova Modules -->
+<script src="cart.js"></script>
+<script src="location.js"></script>
+<script src="orders.js"></script>
+<script src="notifications.js"></script>
+<script src="tracking.js"></script>
+<script src="merchant.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
